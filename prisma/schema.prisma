@@ -1,0 +1,219 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Recreo: la tiendita escolar registra lo que cada niño pide y al cerrar el día sale
+// UN SOLO cobro CoDi al celular del tutor con el detalle. Sin saldo, sin intereses, sin plazos.
+// Reglas que lo mantienen fuera de "crédito": tope diario del tutor (pérdida máxima),
+// categorías bloqueadas y bloqueo si el día anterior no se pagó.
+
+// La tiendita (cooperativa escolar). El dinero llega a la cuenta registrada en Pey.
+model Store {
+  id               String         @id @default(cuid())
+  name             String // "Tiendita de la Escuela Benito Juárez"
+  schoolName       String?
+  beneficiaryName  String? // titular de la cuenta que recibe (se dice en la demo: "recibe ...")
+  peyBankAccountId String? // ULID de Pey; vacío = cuenta de prueba de Pey
+  createdAt        DateTime       @default(now())
+  tutors           Tutor[]
+  children         Child[]
+  products         Product[]
+  summaries        DailySummary[]
+}
+
+model Tutor {
+  id             String         @id @default(cuid())
+  storeId        String
+  store          Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name           String // nombre con el que la tiendita lo reconoce ("Mamá de Sofía")
+  phone          String // 10 dígitos: aquí llega el cobro CoDi
+  // Link privado del tutor (/t/<accessToken>): ver lo que comió hoy, reglas, pagar.
+  accessToken    String         @unique
+  // Aceptó las reglas (tope, categorías, un cobro al día) y el aviso de privacidad.
+  consentAt      DateTime?
+  consentVersion String?
+  // Modo jurado: el jurado se registra como tutor y prueba con productos de $0.01.
+  isJury         Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+  children       Child[]
+  summaries      DailySummary[]
+
+  @@unique([storeId, phone])
+  @@index([storeId])
+}
+
+// Datos mínimos de menores: solo nombre de pila y grado/grupo. Sin fotos, apellidos ni CURP.
+model Child {
+  id                String     @id @default(cuid())
+  storeId           String
+  store             Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  tutorId           String
+  tutor             Tutor      @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+  firstName         String
+  grade             Int // 1 a 6
+  group             String     @default("A") // "A", "B"...
+  dailyLimit        Decimal    @db.Decimal(10, 2) // tope diario que pone el tutor
+  blockedCategories Category[] @default([])
+  active            Boolean    @default(true)
+  createdAt         DateTime   @default(now())
+  orders            Order[]
+
+  @@index([storeId, grade])
+  @@index([tutorId])
+}
+
+enum Category {
+  COMIDA // tortas, quesadillas, sándwich
+  FRUTA // fruta, verdura, yogurt
+  BEBIDA // agua, jugo natural, leche
+  REFRESCO
+  DULCE
+  BOTANA // papitas, frituras
+  PAPELERIA
+}
+
+model Product {
+  id        String      @id @default(cuid())
+  storeId   String
+  store     Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name      String
+  emoji     String      @default("🍽️")
+  category  Category
+  price     Decimal     @db.Decimal(10, 2)
+  active    Boolean     @default(true)
+  sortOrder Int         @default(0)
+  // Producto de $0.01 para el modo jurado: solo se ofrece a tutores con isJury.
+  juryOnly  Boolean     @default(false)
+  createdAt DateTime    @default(now())
+  items     OrderItem[]
+
+  @@index([storeId, active])
+}
+
+// Un pedido en el mostrador (lo que un niño pidió en un momento).
+model Order {
+  id          String       @id @default(cuid())
+  childId     String
+  child       Child        @relation(fields: [childId], references: [id], onDelete: Cascade)
+  summaryId   String
+  summary     DailySummary @relation(fields: [summaryId], references: [id], onDelete: Cascade)
+  total       Decimal      @db.Decimal(10, 2)
+  // La tiendita puede deshacer un pedido por error (pocos minutos después). No cuenta en el total.
+  cancelledAt DateTime?
+  createdAt   DateTime     @default(now())
+  items       OrderItem[]
+
+  @@index([childId, createdAt])
+  @@index([summaryId])
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  // Copia al momento del pedido: el detalle del cobro no cambia si luego cambia el catálogo.
+  name      String
+  emoji     String
+  category  Category
+  unitPrice Decimal  @db.Decimal(10, 2)
+  qty       Int      @default(1)
+
+  @@index([orderId])
+}
+
+enum SummaryStatus {
+  OPEN // día en curso: se pueden registrar pedidos
+  CHARGED // se cerró el día y se mandó el cobro; esperando pago
+  PAID // pagado (CoDi o efectivo)
+}
+
+enum PaymentMethod {
+  CODI
+  CASH // la tiendita lo registra a mano
+}
+
+// Resumen del día por tutor (suma a todos sus hijos): un solo cobro al día.
+model DailySummary {
+  id        String         @id @default(cuid())
+  storeId   String
+  store     Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  tutorId   String
+  tutor     Tutor          @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+  dayKey    String // "2026-12-14" en hora de CDMX
+  total     Decimal        @default(0) @db.Decimal(10, 2)
+  status    SummaryStatus  @default(OPEN)
+  closedAt  DateTime?
+  paidAt    DateTime?
+  method    PaymentMethod?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  orders    Order[]
+  charges   Charge[]
+
+  @@unique([tutorId, dayKey])
+  @@index([storeId, dayKey])
+  @@index([tutorId, status])
+}
+
+enum ChargeKind {
+  PUSH // POST /codi/pn: notificación al celular del tutor
+  QR // POST /codi/qr: respaldo en /pagar/<id>
+}
+
+enum ChargeOrigin {
+  CLOSE // cierre del día (botón o cron)
+  STORE // reenviado por la tiendita
+  TUTOR // el tutor lo pidió desde su link
+}
+
+enum ChargeStatus {
+  PENDING
+  PAID
+  EXPIRED
+  FAILED
+  CANCELLED // el resumen se pagó por otro lado; en Pey sigue vivo hasta que vence (no hay endpoint para cancelar)
+}
+
+model Charge {
+  id               String       @id @default(cuid())
+  summaryId        String
+  summary          DailySummary @relation(fields: [summaryId], references: [id], onDelete: Cascade)
+  kind             ChargeKind
+  origin           ChargeOrigin @default(CLOSE)
+  amount           Decimal      @db.Decimal(10, 2)
+  concept          String // lo que ve el tutor en su banco (máx. 40)
+  numRef           String // referencia numérica CoDi (1 a 7 dígitos)
+  peyTransactionId String?      @unique
+  peyCodiId        String?
+  peyQrId          String?      @unique
+  qrString         String?
+  expiresAt        DateTime?
+  status           ChargeStatus @default(PENDING)
+  paidAt           DateTime?
+  errorMessage     String?
+  // Pago de más (QR pagado dos veces, push + QR): se devuelve por fuera y se marca refundedAt.
+  duplicate        Boolean      @default(false)
+  refundedAt       DateTime?
+  rawWebhook       Json?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@index([summaryId])
+  @@index([status, expiresAt])
+}
+
+// Idempotencia: cada evento de Pey (header webhook-id) se procesa una sola vez.
+model WebhookEvent {
+  id          String   @id @default(cuid())
+  peyEventId  String   @unique
+  type        String
+  payload     Json
+  processedAt DateTime @default(now())
+}

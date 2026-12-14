@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+/* Paleta provisional de Recreo (se define bien en el paso de marca). */
+@theme {
+  --color-pizarron: #1f3d2b;
+  --color-gis: #fbf8f1;
+  --color-mango: #f5a524;
+  --color-sandia: #e5484d;
+  --color-hoja: #2f9e44;
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  background: var(--color-gis);
+  color: var(--color-pizarron);
+}

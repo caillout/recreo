@@ -1,0 +1,40 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# next.js
+.next/
+out/
+build/
+dist/
+
+# env
+.env
+.env*.local
+!.env.example
+
+# vercel
+.vercel
+
+# prisma
+prisma/*.db
+prisma/*.db-journal
+
+# logs / misc
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+/src/generated/prisma
+
+# Consejos, rivales y guía: solo locales, no se suben
+docs/council/
+docs/rivales/
+docs/guia/
