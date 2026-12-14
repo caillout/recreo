@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { reconcileOnView } from "@/lib/charges";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -28,8 +29,10 @@ async function Body({ params, searchParams }: { params: PageProps<"/t/[token]">[
   await connection();
   const [{ token }, sp] = await Promise.all([params, searchParams]);
   if (!looksLikeAccessToken(token)) notFound();
-  const view = await getTutorView(token);
+  let view = await getTutorView(token);
   if (!view) notFound();
+  // Respaldo del webhook: si tiene cobros pendientes, le preguntamos a pey al abrir o refrescar.
+  if ((await reconcileOnView({ tutorId: view.tutor.id })) > 0) view = (await getTutorView(token)) ?? view;
   const link = `${await getBaseUrl()}/t/${token}`;
   // Solo el tutor jurado ve la contraseña de la tablet de demostración (también va en las instrucciones de entrega).
   const tabletPassword = view.tutor.isJury ? process.env.ADMIN_PASSWORD || null : null;

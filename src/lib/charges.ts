@@ -440,7 +440,31 @@ export async function payDemoCharge(
 
 // ---------- Conciliación y vencimientos ----------
 
-export type ReconcileScope = { storeId?: string; summaryId?: string; chargeId?: string };
+export type ReconcileScope = { storeId?: string; summaryId?: string; chargeId?: string; tutorId?: string };
+
+const lastViewCheck = new Map<string, number>();
+const VIEW_CHECK_EVERY_MS = 10_000;
+const VIEW_MIN_AGE_MS = 15_000;
+
+/**
+ * Respaldo inmediato del webhook mientras alguien mira la pantalla (página de pago, del tutor o
+ * cierre): si hay cobros pendientes en ese alcance, le pregunta a Pey, como mucho cada 10 s por
+ * pantalla. Así un pago real se ve en segundos aunque el webhook no llegue. Nunca lanza.
+ */
+export async function reconcileOnView(scope: ReconcileScope, now: Date = new Date()): Promise<number> {
+  if (!process.env.PEY_API_KEY) return 0;
+  const key = JSON.stringify(scope);
+  const last = lastViewCheck.get(key) ?? 0;
+  if (now.getTime() - last < VIEW_CHECK_EVERY_MS) return 0;
+  lastViewCheck.set(key, now.getTime());
+  if (lastViewCheck.size > 500) lastViewCheck.clear();
+  try {
+    return await reconcilePendingCharges(now, { scope, minAgeMs: VIEW_MIN_AGE_MS, limit: 10 });
+  } catch (err) {
+    console.warn("[reconcile] fallo al revisar desde la pantalla:", err instanceof Error ? err.message : err);
+    return 0;
+  }
+}
 
 /**
  * Respaldo del webhook: le pregunta a Pey (GET /transaction) por los cobros que todavía se
@@ -454,7 +478,7 @@ export type ReconcileScope = { storeId?: string; summaryId?: string; chargeId?: 
  */
 export async function reconcilePendingCharges(
   now: Date = new Date(),
-  opts: { scope?: ReconcileScope; deps?: ChargeDeps; limit?: number } = {},
+  opts: { scope?: ReconcileScope; deps?: ChargeDeps; limit?: number; minAgeMs?: number } = {},
 ): Promise<number> {
   if (!opts.deps?.pey && !process.env.PEY_API_KEY) return 0;
   const pey = peyOf(opts.deps);
@@ -463,14 +487,16 @@ export async function reconcilePendingCharges(
   const where: Prisma.ChargeWhereInput = {
     OR: [
       { status: "PENDING", kind: "QR" },
-      { status: "PENDING", kind: "PUSH", createdAt: { lt: new Date(now.getTime() - RECONCILE_AFTER_MS) } },
+      { status: "PENDING", kind: "PUSH", createdAt: { lt: new Date(now.getTime() - (opts.minAgeMs ?? RECONCILE_AFTER_MS)) } },
       { status: { in: ["EXPIRED", "CANCELLED"] }, OR: [{ expiresAt: null }, { expiresAt: { gte: recent } }], updatedAt: { gte: recent } },
       { status: "PAID", kind: "QR", duplicate: false, peyQrId: { not: null }, expiresAt: { gt: now } },
     ],
     AND: [{ OR: [{ peyTransactionId: { not: null } }, { peyQrId: { not: null } }] }],
     ...(scope.chargeId ? { id: scope.chargeId } : {}),
     ...(scope.summaryId ? { summaryId: scope.summaryId } : {}),
-    ...(scope.storeId ? { summary: { storeId: scope.storeId } } : {}),
+    ...(scope.storeId || scope.tutorId
+      ? { summary: { ...(scope.storeId ? { storeId: scope.storeId } : {}), ...(scope.tutorId ? { tutorId: scope.tutorId } : {}) } }
+      : {}),
   };
 
   const charges = await db.charge.findMany({

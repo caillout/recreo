@@ -7,6 +7,7 @@ import { Webhook, WebhookVerificationError } from "standardwebhooks";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { peyPaidAt } from "@/lib/charge-helpers";
 import { lockSummary, settleSummary } from "@/lib/settle";
 
 export type VerifyResult =
@@ -153,7 +154,7 @@ export async function processPeyEvent(eventId: string, rawPayload: unknown): Pro
         if (e.amount != null && Math.abs(e.amount - Number(charge.amount)) > 0.005) {
           console.warn(`[webhook] monto distinto en Charge ${charge.id}: esperado ${charge.amount}, recibido ${e.amount}`);
         }
-        const paidAt = e.datePaid ? new Date(e.datePaid * 1000) : new Date();
+        const paidAt = peyPaidAt(e.datePaid, charge.createdAt);
 
         // El mismo cobro ya estaba pagado con OTRO transactionId (p. ej. un QR pagado dos veces):
         // cada pago real es una fila, así que registramos uno nuevo marcado como pago doble.

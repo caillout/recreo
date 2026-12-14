@@ -8,7 +8,9 @@ El video (≤3 min) debe mostrar el cobro desde que se genera hasta que Recreo r
 Código completo, revisado por el consejo (reporte en `docs/council/`, solo local) y con sus cambios aplicados.
 Repo privado: https://github.com/caillout/recreo · Producción: https://recreo-six.vercel.app (push a `main` despliega).
 Vercel con Prisma Postgres, variables y webhook de pey listos. Seed cargado en producción el 14 dic (la base estaba vacía).
-Siguiente: prueba real de $0.01 con el celular del usuario (push y QR) → revisar en la base que el webhook llegó → video → portal.
+14 dic: primera prueba real ($0.02 push) PAGADA en pey, pero el webhook nunca llegó (0 WebhookEvent). Se aplicó por conciliación.
+Arreglos: conciliación al mirar pantalla (pago, tutor, cierre; cada 10 s), hora de pey corregida (manda CDMX como UTC), aviso de pago doble al tutor, Preview ya no migra producción.
+Siguiente: push a main (deploy) → revisar en pey.build las entregas del webhook (URL y secreto) → otra prueba (push y QR) → video → portal.
 Textos en `docs/entrega/`: al pegar las instrucciones en el portal, cambiar `[CONTRASEÑA_TABLET]` por la contraseña real (no va en el repo).
 
 ## Pantallas

@@ -40,6 +40,16 @@ export function TutorPanel({ view, token, link, isNew, nowIso, tabletPassword }:
       {isNew && <WelcomeCard link={link} jury={view.tutor.isJury} />}
       {view.tutor.isJury && <JuryCard view={view} token={token} tabletPassword={tabletPassword} />}
 
+      {view.duplicates.map((d) => (
+        <div key={d.id} role="alert" className="rounded-2xl border-2 border-sandia bg-sandia-claro p-4 shadow-[3px_3px_0_var(--color-sandia)]">
+          <p className="font-display text-lg font-bold">Pagaste dos veces el {dayLabel(d.dayKey)}</p>
+          <p className="mt-1 text-tinta-2">
+            Te llegaron dos cobros del mismo día y pagaste los dos. La tiendita te tiene que devolver {pesos(d.amountCents)}: ya lo ve en su
+            cierre del día. Pídeselo en efectivo o pásale tu CLABE.
+          </p>
+        </div>
+      ))}
+
       {view.unpaid.map((d) => (
         <UnpaidBanner key={d.id} day={d} names={names} />
       ))}

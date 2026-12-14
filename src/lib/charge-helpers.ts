@@ -126,3 +126,21 @@ export const DEMO_MESSAGE = `${DEMO_PREFIX} cobro de demostración, no se manda 
 export function isDemoCharge(charge: { errorMessage?: string | null }): boolean {
   return typeof charge.errorMessage === "string" && charge.errorMessage.startsWith(DEMO_PREFIX);
 }
+
+const CDMX_OFFSET_MS = 6 * 3600_000; // México no tiene horario de verano desde 2022: UTC-6 todo el año.
+const PAID_AT_SLACK_MS = 10 * 60_000;
+
+/**
+ * Hora real del pago a partir del `datePaid` de pey (unix segundos). En producción pey manda la hora
+ * de CDMX como si fuera UTC (queda 6 h antes de la creación del cobro); si pasa eso, se corrige.
+ * Si la hora no cuadra con la vida del cobro, se usa la hora en que nos enteramos.
+ */
+export function peyPaidAt(datePaid: number | null | undefined, chargeCreatedAt: Date, now: Date = new Date()): Date {
+  if (!datePaid) return now;
+  const min = chargeCreatedAt.getTime() - PAID_AT_SLACK_MS;
+  const max = now.getTime() + PAID_AT_SLACK_MS;
+  for (const t of [datePaid * 1000, datePaid * 1000 + CDMX_OFFSET_MS]) {
+    if (t >= min && t <= max) return new Date(Math.min(t, now.getTime()));
+  }
+  return now;
+}

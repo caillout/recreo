@@ -200,6 +200,14 @@ export async function getTutorView(token: string, now = new Date()) {
     };
   });
 
+  // Pagos dobles (pagó el push y también el QR): la tiendita le debe devolver ese dinero.
+  const dupCharges = await db.charge.findMany({
+    where: { duplicate: true, refundedAt: null, summary: { tutorId: tutor.id } },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, amount: true, paidAt: true, summary: { select: { dayKey: true } } },
+  });
+  const duplicates = dupCharges.map((c) => ({ id: c.id, amountCents: toCents(c.amount), dayKey: c.summary.dayKey, paidAt: c.paidAt?.toISOString() ?? null }));
+
   const spentToday = new Map<string, number>();
   for (const d of days.filter((d) => d.dayKey === today)) for (const b of d.byChild) spentToday.set(b.childId, (spentToday.get(b.childId) ?? 0) + b.totalCents);
 
@@ -219,6 +227,7 @@ export async function getTutorView(token: string, now = new Date()) {
     unpaid: days.filter((d) => d.dayKey < today && d.status === "CHARGED" && d.totalCents > 0),
     history: days.filter((d) => d.dayKey < today),
     todayKey: today,
+    duplicates,
   };
 }
 

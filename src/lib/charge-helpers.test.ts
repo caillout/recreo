@@ -4,6 +4,7 @@ import {
   CONCEPT_MAX,
   chargeConcept,
   chargeExpirationSeconds,
+  peyPaidAt,
   chargeExpiresAt,
   chargeNumRef,
   DEMO_MESSAGE,
@@ -127,4 +128,17 @@ test("isDemoCharge reconoce solo la marca de demostración", () => {
   assert.equal(isDemoCharge({ errorMessage: "Pey rechazó los datos del cobro." }), false);
   assert.equal(isDemoCharge({ errorMessage: null }), false);
   assert.equal(isDemoCharge({}), false);
+});
+
+test("peyPaidAt corrige la hora de pey que viene en CDMX como si fuera UTC", () => {
+  // Datos reales de la primera prueba: cobro creado 16:54:03Z, pey dice datePaid = 10:57:16 "UTC".
+  const created = new Date("2026-12-14T16:54:03Z");
+  const now = new Date("2026-12-14T17:30:00Z");
+  assert.equal(peyPaidAt(1797245836, created, now).toISOString(), "2026-12-14T16:57:16.000Z");
+  // Si pey ya manda UTC correcto, se respeta.
+  const ok = Date.parse("2026-12-14T16:57:16Z") / 1000;
+  assert.equal(peyPaidAt(ok, created, now).toISOString(), "2026-12-14T16:57:16.000Z");
+  // Sin hora o con una hora absurda: la hora en que nos enteramos.
+  assert.equal(peyPaidAt(null, created, now), now);
+  assert.equal(peyPaidAt(1, created, now), now);
 });

@@ -7,6 +7,7 @@ import { AutoRefresh } from "@/components/auto-refresh";
 import { QrImage } from "@/components/qr-image";
 import { Logo, pesos } from "@/components/ui";
 import { isDemoCharge } from "@/lib/charge-helpers";
+import { reconcileOnView } from "@/lib/charges";
 import { db } from "@/lib/db";
 import { toCents } from "@/lib/format";
 import { QrButton, ResendButton } from "./pay-buttons";
@@ -35,6 +36,9 @@ async function Body({ params }: { params: PageProps<"/pagar/[chargeId]">["params
   await connection();
   const { chargeId } = await params;
   if (!/^[a-z0-9]{20,40}$/i.test(chargeId)) notFound();
+  // Respaldo del webhook: si el cobro sigue pendiente, le preguntamos a pey mientras el tutor mira.
+  const head = await db.charge.findUnique({ where: { id: chargeId }, select: { summaryId: true, summary: { select: { status: true } } } });
+  if (head && head.summary.status !== "PAID") await reconcileOnView({ summaryId: head.summaryId });
   const charge = await db.charge.findUnique({
     where: { id: chargeId },
     include: {
