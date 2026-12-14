@@ -9,7 +9,7 @@ App terminada y probada con dinero real en producción: https://recreo-six.verce
 14 dic: push y QR reales pagados, webhooks firmados de pey recibidos (la URL del webhook debe terminar en `/api/webhooks/pey`), pago doble detectado y marcado como devuelto.
 Respaldo: si el webhook falla, las pantallas de pago, tutor y cierre le preguntan a pey cada 10 s.
 Quién recibe: "Ramón Orraca Lascurain (cuenta de prueba de pey)" (en la base, `Store.beneficiaryName`). Aviso de privacidad completo (`recreo.contacto@gmail.com`).
-Falta (usuario): grabar el video con `docs/entrega/guion-video.md` → subir todo al portal de pey.build (descripción, instrucciones con la contraseña real en vez de `[CONTRASEÑA_TABLET]`, terceros, link del video) → opcional: invitar a `pey-review` al repo.
+Falta (usuario): grabar el video con `docs/entrega/guion-video.md` (cómo se produce, con voz de ElevenLabs: `docs/entrega/video/README.md`) → subir todo al portal de pey.build (descripción, instrucciones con la contraseña real en vez de `[CONTRASEÑA_TABLET]`, terceros, link del video) → opcional: invitar a `pey-review` al repo.
 Antes de grabar: registrarse otra vez en `/registro?jurado=1` (el tutor de prueba de hoy ya está pagado y no puede pedir más hoy).
 
 ## Pantallas
