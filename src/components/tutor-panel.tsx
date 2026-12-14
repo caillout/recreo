@@ -6,7 +6,7 @@ import type { TutorDay, TutorView } from "@/lib/tutors";
 import { CATEGORY_LABEL, type Category } from "@/lib/rules";
 import { CategoryToggles, LimitPicker } from "@/components/rules-editor";
 import { LimitBar, btn, cx, gradeLabel, pesos } from "@/components/ui";
-import { deleteDataAction, updateRulesAction } from "@/app/t/[token]/actions";
+import { chargeMeNowAction, deleteDataAction, updateRulesAction } from "@/app/t/[token]/actions";
 
 const TZ = "America/Mexico_City";
 const dayFmt = new Intl.DateTimeFormat("es-MX", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
@@ -38,7 +38,7 @@ export function TutorPanel({ view, token, link, isNew, nowIso }: Props) {
       </header>
 
       {isNew && <WelcomeCard link={link} jury={view.tutor.isJury} />}
-      {view.tutor.isJury && <JuryCard kid={names[0] ?? "tu niño"} />}
+      {view.tutor.isJury && <JuryCard kid={names[0] ?? "tu niño"} token={token} canCharge={view.today?.status === "OPEN" && view.today.totalCents > 0} charged={view.today?.status === "CHARGED"} />}
 
       {view.unpaid.map((d) => (
         <UnpaidBanner key={d.id} day={d} names={names} />
@@ -294,7 +294,9 @@ function WelcomeCard({ link, jury }: { link: string; jury: boolean }) {
   );
 }
 
-function JuryCard({ kid }: { kid: string }) {
+function JuryCard({ kid, token, canCharge, charged }: { kid: string; token: string; canCharge: boolean; charged: boolean }) {
+  const [msg, setMsg] = useState<{ ok: boolean; message: string } | null>(null);
+  const [pending, startTransition] = useTransition();
   return (
     <section className="estampa space-y-3 bg-uva-claro p-5">
       <p className="font-display text-2xl font-bold">⭐ Prueba completa en 2 minutos</p>
@@ -304,12 +306,25 @@ function JuryCard({ kid }: { kid: string }) {
           <a href="/tienda" target="_blank" className="font-bold underline underline-offset-2">
             tablet de la tiendita
           </a>{" "}
-          en otra pestaña, toca a <b>{kid}</b>, agrega <b>⭐ Prueba del jurado ($0.01)</b> y registra el pedido.
+          en otra pestaña, toca a <b>{kid}</b>, agrega <b>⭐ Prueba del jurado ($0.01)</b> y registra el pedido. Prueba también algo que bloqueaste o que pase su tope.
         </li>
         <li>Vuelve aquí: verás lo que “comió” {kid} al instante.</li>
-        <li>En la tablet toca <b>🔔 Cerrar el día</b>. Te llega el cobro CoDi a tu celular.</li>
-        <li>Págalo desde tu banco y mira cómo esta página cambia sola a <b>✓ Pagado</b>.</li>
+        <li>
+          Toca <b>Mandarme el cobro ahora</b> (en la escuela real sale solo al cerrar la tiendita). Te llega la notificación CoDi a tu banco.
+        </li>
+        <li>Págala y mira cómo esta página cambia sola a <b>✓ Pagado</b>, sin capturas.</li>
       </ol>
+      {canCharge && (
+        <button
+          onClick={() => startTransition(async () => setMsg(await chargeMeNowAction(token)))}
+          disabled={pending}
+          className={cx(btn.base, btn.primary, btn.lg, "w-full")}
+        >
+          {pending ? "Mandando a tu celular…" : "🔔 Mandarme el cobro ahora"}
+        </button>
+      )}
+      {charged && !msg && <p className="font-semibold">🔔 Tu cobro ya salió. Revisa tu banco o usa el botón de pagar de abajo.</p>}
+      {msg && <p className={cx("rounded-xl border-2 border-tinta px-3 py-2 font-semibold", msg.ok ? "bg-hoja-claro" : "bg-sandia-claro")}>{msg.message}</p>}
     </section>
   );
 }

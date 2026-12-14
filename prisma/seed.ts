@@ -6,6 +6,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type Category } from "../src/generated/prisma/client";
 import { dateKey, todayKey } from "../src/lib/format";
 import { newAccessToken } from "../src/lib/token";
+import { DEMO_MESSAGE } from "../src/lib/charge-helpers";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
 
@@ -160,6 +161,8 @@ async function main() {
           concept: "Recreo: resumen del día",
           numRef: "1",
           status: paid ? "PAID" : "EXPIRED",
+          errorMessage: DEMO_MESSAGE,
+          expiresAt: new Date(at.getTime() + 6 * 3600_000),
           paidAt: paid ? at : null,
           createdAt: at,
         },

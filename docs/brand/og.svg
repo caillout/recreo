@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#fbf6ea"/>
+  <line x1="42" y1="0" x2="42" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="84" y1="0" x2="84" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="126" y1="0" x2="126" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="168" y1="0" x2="168" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="210" y1="0" x2="210" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="252" y1="0" x2="252" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="294" y1="0" x2="294" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="336" y1="0" x2="336" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="378" y1="0" x2="378" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="420" y1="0" x2="420" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="462" y1="0" x2="462" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="504" y1="0" x2="504" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="546" y1="0" x2="546" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="588" y1="0" x2="588" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="630" y1="0" x2="630" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="672" y1="0" x2="672" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="714" y1="0" x2="714" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="756" y1="0" x2="756" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="798" y1="0" x2="798" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="840" y1="0" x2="840" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="882" y1="0" x2="882" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="924" y1="0" x2="924" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="966" y1="0" x2="966" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="1008" y1="0" x2="1008" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="1050" y1="0" x2="1050" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="1092" y1="0" x2="1092" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="1134" y1="0" x2="1134" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="1176" y1="0" x2="1176" y2="630" stroke="#e3d8bf" stroke-width="2"/><line x1="0" y1="42" x2="1200" y2="42" stroke="#e3d8bf" stroke-width="2"/><line x1="0" y1="84" x2="1200" y2="84" stroke="#e3d8bf" stroke-width="2"/><line x1="0" y1="126" x2="1200" y2="126" stroke="#e3d8bf" stroke-width="2"/><line x1="0" y1="168" x2="1200" y2="168" stroke="#e3d8bf" stroke-width="2"/><line x1="0" y1="210" x2="1200" y2="210" stroke="#e3d8bf" stroke-width="2"/><line x1="0" y1="252" x2="1200" y2="252" stroke="#e3d8bf" stroke-width="2"/><line x1="0" y1="294" x2="1200" y2="294" stroke="#e3d8bf" stroke-width="2"/><line x1="0" y1="336" x2="1200" y2="336" stroke="#e3d8bf" stroke-width="2"/><line x1="0" y1="378" x2="1200" y2="378" stroke="#e3d8bf" stroke-width="2"/><line x1="0" y1="420" x2="1200" y2="420" stroke="#e3d8bf" stroke-width="2"/><line x1="0" y1="462" x2="1200" y2="462" stroke="#e3d8bf" stroke-width="2"/><line x1="0" y1="504" x2="1200" y2="504" stroke="#e3d8bf" stroke-width="2"/><line x1="0" y1="546" x2="1200" y2="546" stroke="#e3d8bf" stroke-width="2"/><line x1="0" y1="588" x2="1200" y2="588" stroke="#e3d8bf" stroke-width="2"/>
+  <line x1="96" y1="0" x2="96" y2="630" stroke="#e5484d" stroke-width="3" opacity=".55"/>
+
+  <!-- logo -->
+  
+  <circle cx="180" cy="132" r="53" fill="#f5a524" stroke="#1e3a2f" stroke-width="6"/>
+  <g transform="translate(180 133.12) rotate(-12) scale(2.415) translate(-16 -15.5)">
+  <path d="M16 4.5c-5 0-8.5 3.8-8.5 9v4.8L5 22.5h22l-2.5-4.2v-4.8c0-5.2-3.5-9-8.5-9Z" fill="#ffe3a8" stroke="#1e3a2f" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M12.5 25.5a3.5 3.5 0 0 0 7 0" stroke="#1e3a2f" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  <path d="M16 4.5V2.8" stroke="#1e3a2f" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M11 11.5c.4-1.6 1.6-2.9 3.2-3.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".8"/></g>
+  <text x="256" y="160" font-family="Arial Rounded MT Bold, Segoe UI, sans-serif" font-size="80" fill="#1e3a2f">Recreo</text>
+
+  <!-- frase -->
+  <rect x="128" y="276" width="500" height="40" rx="6" fill="#ffe3a8"/>
+  <text x="132" y="300" font-family="Arial Rounded MT Bold, Segoe UI, sans-serif" font-size="58" fill="#1e3a2f">Lo que tu hijo</text>
+  <text x="132" y="368" font-family="Arial Rounded MT Bold, Segoe UI, sans-serif" font-size="58" fill="#1e3a2f">comió hoy,</text>
+  <rect x="128" y="414" width="560" height="40" rx="6" fill="#ffe3a8"/>
+  <text x="132" y="436" font-family="Arial Rounded MT Bold, Segoe UI, sans-serif" font-size="58" fill="#1e3a2f">un solo cobro al día.</text>
+  <text x="132" y="530" font-family="Segoe UI, sans-serif" font-weight="600" font-size="30" fill="#44604f">Sin efectivo. Con las reglas del tutor.</text>
+
+  <!-- celular con la notificación -->
+  <g transform="translate(790 70) rotate(4)">
+    <rect x="6" y="6" width="320" height="500" rx="44" fill="#1e3a2f"/>
+    <rect x="0" y="0" width="320" height="500" rx="44" fill="#1e3a2f"/>
+    <rect x="14" y="14" width="292" height="472" rx="32" fill="#f3ead6"/>
+    <rect x="120" y="26" width="80" height="14" rx="7" fill="#1e3a2f"/>
+    <text x="160" y="110" text-anchor="middle" font-family="Arial Rounded MT Bold, Segoe UI, sans-serif" font-size="52" fill="#1e3a2f">17:05</text>
+    <text x="160" y="140" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" fill="#44604f">martes</text>
+    <!-- tarjeta de la notificación -->
+    <rect x="34" y="184" width="258" height="150" rx="20" fill="#1e3a2f"/>
+    <rect x="28" y="178" width="258" height="150" rx="20" fill="#fff" stroke="#1e3a2f" stroke-width="3"/>
+    
+  <circle cx="58" cy="210" r="14.75" fill="#f5a524" stroke="#1e3a2f" stroke-width="2.5"/>
+  <g transform="translate(58 210.32) rotate(-12) scale(0.69) translate(-16 -15.5)">
+  <path d="M16 4.5c-5 0-8.5 3.8-8.5 9v4.8L5 22.5h22l-2.5-4.2v-4.8c0-5.2-3.5-9-8.5-9Z" fill="#ffe3a8" stroke="#1e3a2f" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M12.5 25.5a3.5 3.5 0 0 0 7 0" stroke="#1e3a2f" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  <path d="M16 4.5V2.8" stroke="#1e3a2f" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M11 11.5c.4-1.6 1.6-2.9 3.2-3.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".8"/></g>
+    <text x="82" y="217" font-family="Segoe UI, sans-serif" font-weight="700" font-size="18" fill="#1e3a2f">Recreo · CoDi</text>
+    <text x="44" y="260" font-family="Segoe UI, sans-serif" font-weight="700" font-size="21" fill="#1e3a2f">Sofía: torta + agua</text>
+    <text x="44" y="306" font-family="Arial Rounded MT Bold, Segoe UI, sans-serif" font-size="36" fill="#1e3a2f">$35</text>
+    <rect x="186" y="282" width="86" height="32" rx="16" fill="#2f9e44" stroke="#1e3a2f" stroke-width="2.5"/>
+    <text x="229" y="304" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="700" font-size="17" fill="#fff">Pagar</text>
+    <text x="160" y="400" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" fill="#44604f">un solo cobro al día</text>
+  </g>
+</svg>

@@ -124,3 +124,71 @@ export async function getCounter(storeId: string, now = new Date()) {
   const totalTodayCents = rows.reduce((s, r) => s + r.spentTodayCents, 0);
   return { products: counterProducts, children: rows, totalTodayCents, ordersToday: children.reduce((s, c) => s + c.orders.length, 0) };
 }
+
+export type BoardRow = {
+  summaryId: string;
+  dayKey: string;
+  tutorName: string;
+  phoneTail: string;
+  isDemo: boolean;
+  isJury: boolean;
+  children: string[];
+  totalCents: number;
+  status: "OPEN" | "CHARGED" | "PAID";
+  method: "CODI" | "CASH" | null;
+  paidAt: string | null;
+  charge: { id: string; kind: "PUSH" | "QR"; status: string; createdAt: string; error: string | null; demo: boolean } | null;
+};
+
+/** Tablero del cierre: los resúmenes de hoy, los días anteriores sin pagar y los pagos dobles por devolver. */
+export async function getCloseBoard(storeId: string, now = new Date()) {
+  const today = todayKey(now);
+  const include = {
+    tutor: { select: { name: true, phone: true, isDemo: true, isJury: true } },
+    orders: { where: { cancelledAt: null }, select: { child: { select: { firstName: true } } } },
+    charges: { orderBy: { createdAt: "desc" as const }, take: 1 },
+  };
+  const [todayRows, unpaidRows, duplicates] = await Promise.all([
+    db.dailySummary.findMany({ where: { storeId, dayKey: today, total: { gt: 0 } }, include, orderBy: { createdAt: "asc" } }),
+    db.dailySummary.findMany({ where: { storeId, dayKey: { lt: today }, status: "CHARGED", total: { gt: 0 } }, include, orderBy: { dayKey: "desc" } }),
+    db.charge.findMany({
+      where: { duplicate: true, refundedAt: null, summary: { storeId } },
+      include: { summary: { select: { dayKey: true, tutor: { select: { name: true } } } } },
+      orderBy: { paidAt: "desc" },
+    }),
+  ]);
+  const map = (s: (typeof todayRows)[number]): BoardRow => {
+    const c = s.charges[0];
+    return {
+      summaryId: s.id,
+      dayKey: s.dayKey,
+      tutorName: s.tutor.name,
+      phoneTail: s.tutor.phone.slice(-4),
+      isDemo: s.tutor.isDemo,
+      isJury: s.tutor.isJury,
+      children: [...new Set(s.orders.map((o) => o.child.firstName))],
+      totalCents: toCents(s.total),
+      status: s.status,
+      method: s.method,
+      paidAt: s.paidAt?.toISOString() ?? null,
+      charge: c
+        ? { id: c.id, kind: c.kind, status: c.status, createdAt: c.createdAt.toISOString(), error: c.errorMessage, demo: /^Demo:/.test(c.errorMessage ?? "") }
+        : null,
+    };
+  };
+  const rows = todayRows.map(map);
+  const sum = (st: BoardRow["status"]) => rows.filter((r) => r.status === st).reduce((s, r) => s + r.totalCents, 0);
+  return {
+    today,
+    rows,
+    unpaid: unpaidRows.map(map),
+    duplicates: duplicates.map((d) => ({
+      chargeId: d.id,
+      amountCents: toCents(d.amount),
+      tutorName: d.summary.tutor.name,
+      dayKey: d.summary.dayKey,
+      paidAt: d.paidAt?.toISOString() ?? null,
+    })),
+    totals: { openCents: sum("OPEN"), chargedCents: sum("CHARGED"), paidCents: sum("PAID") },
+  };
+}
