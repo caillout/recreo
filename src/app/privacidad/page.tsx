@@ -1,4 +1,4 @@
-// Aviso de privacidad integral (BORRADOR). Los [RELLENAR: ...] solo los puede completar el dueño.
+// Aviso de privacidad integral (versión de la demo del Hackatón; revisar con alguien de legal antes de usarlo con familias reales).
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -10,10 +10,10 @@ export const metadata: Metadata = {
     "Qué datos guarda Recreo del tutor y de su hijo, para qué los usa, con quién los comparte y cómo borrarlos o ejercer tus derechos ARCO.",
 };
 
-const RESPONSABLE = "[RELLENAR: nombre del responsable]";
-const DOMICILIO = "[RELLENAR: domicilio del responsable]";
+const RESPONSABLE = "Recreo";
+const DOMICILIO = "Querétaro, Qro., México";
 const CORREO = "[RELLENAR: correo]";
-const ACTUALIZADO = "[RELLENAR: fecha de publicación]";
+const ACTUALIZADO = "14 de diciembre de 2026";
 const VERSION = "2026-12";
 
 function Section({ n, title, children }: { n: number; title: string; children: ReactNode }) {
@@ -61,9 +61,8 @@ export default function PrivacyPage() {
           role="note"
           className="-rotate-1 rounded-xl border-2 border-dashed border-sandia bg-sandia-claro px-4 py-3 text-sm font-semibold text-tinta"
         >
-          <span className="font-display text-base font-bold">Borrador.</span> Este aviso todavía no es la versión final: le faltan
-          los datos marcados con [RELLENAR] y debe revisarlo una persona con conocimientos legales antes de usarse con familias
-          reales.
+          <span className="font-display text-base font-bold">Versión de demostración.</span> Recreo participa en el Hackatón
+          México 2026. Antes de usarse con familias reales, este aviso lo revisará una persona con conocimientos legales.
         </div>
 
         <header className="space-y-3">
@@ -164,7 +163,7 @@ export default function PrivacyPage() {
                 monto y un concepto corto del cobro, solo para mandarlo y confirmarlo.
               </>,
               <>
-                <B>Proveedores de hospedaje y base de datos</B> ([RELLENAR: nombres de los proveedores]), que guardan la
+                <B>Proveedores de hospedaje y base de datos</B> (<B>Vercel</B>, que aloja la aplicación, y <B>Prisma Postgres</B>, que guarda la base de datos), que guardan la
                 información por encargo nuestro y no pueden usarla para nada más.
               </>,
               <>
@@ -204,9 +203,9 @@ export default function PrivacyPage() {
         <Section n={8} title="Cuánto tiempo los guardamos">
           <List
             items={[
-              "Datos del tutor y de sus hijos: mientras usen Recreo. Si pasan [RELLENAR: 12] meses sin pedidos, los borramos.",
-              "Pedidos y cobros: [RELLENAR: plazo] para aclaraciones y obligaciones fiscales o contables; después se borran o se dejan sin datos que identifiquen a nadie.",
-              "Si usas el botón “Borrar mis datos”, se eliminan en ese momento de la base de datos de Recreo; las copias de respaldo se borran solas en un máximo de [RELLENAR: 30] días.",
+              "Datos del tutor y de sus hijos: mientras usen Recreo. Si pasan 12 meses sin pedidos, los borramos.",
+              "Pedidos y cobros: hasta 12 meses después del cobro, para aclaraciones y obligaciones fiscales o contables; después se borran o se dejan sin datos que identifiquen a nadie.",
+              "Si usas el botón “Borrar mis datos”, se eliminan en ese momento de la base de datos de Recreo; las copias de respaldo se borran solas en un máximo de 30 días.",
             ]}
           />
         </Section>

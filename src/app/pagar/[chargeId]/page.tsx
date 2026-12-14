@@ -133,7 +133,7 @@ async function Body({ params }: { params: PageProps<"/pagar/[chargeId]">["params
           ))}
         </ul>
         <p className="border-t-2 border-tinta bg-papel px-5 py-3 text-sm text-tinta-2">
-          {s.store.name} · Recibe: {s.store.beneficiaryName || "la cuenta registrada en pey"}
+          {s.store.name} · Recibe: {s.store.beneficiaryName || "la cuenta pey del equipo (tu banco muestra el nombre del titular)"}
           <span className="mt-1 block text-xs">
             El dinero va directo a la cuenta bancaria de la tiendita; Recreo nunca lo guarda.
             {s.store.beneficiaryName ? "" : " En esta demostración se cobra a la cuenta de prueba de pey."}
