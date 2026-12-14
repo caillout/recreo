@@ -39,6 +39,9 @@ model Tutor {
   consentVersion String?
   // Modo jurado: el jurado se registra como tutor y prueba con productos de $0.01.
   isJury         Boolean        @default(false)
+  // Tutor ficticio del seed: su celular no es real y sus cobros NUNCA se mandan a Pey
+  // (se marcan como demostración). Así la demo no le manda cobros a desconocidos.
+  isDemo         Boolean        @default(false)
   createdAt      DateTime       @default(now())
   children       Child[]
   summaries      DailySummary[]
