@@ -20,6 +20,8 @@ type Props = {
   children: CounterChild[];
   totalTodayCents: number;
   ordersToday: number;
+  /** /tienda?nino=<id>: abre con ese niño (modo jurado: con la prueba de $0.01 en el carrito). */
+  initialChildId?: string | null;
 };
 
 type Flash =
@@ -37,8 +39,12 @@ export function Counter(props: Props) {
   const { products, children } = props;
   const [grade, setGrade] = useState<number | "all">("all");
   const [query, setQuery] = useState("");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [cart, setCart] = useState<Record<string, number>>({});
+  const initialChild = children.find((c) => c.id === props.initialChildId) ?? null;
+  const juryProduct = products.find((p) => p.juryOnly);
+  const [selectedId, setSelectedId] = useState<string | null>(initialChild?.id ?? null);
+  const [cart, setCart] = useState<Record<string, number>>(
+    initialChild?.isJury && juryProduct && !initialChild.blockMessage ? { [juryProduct.id]: 1 } : {},
+  );
   const [flash, setFlash] = useState<Flash>(null);
   const [pending, startTransition] = useTransition();
   const [shakeKey, setShakeKey] = useState(0);
@@ -444,10 +450,11 @@ function EmptyPanel({ flash }: { flash: Flash }) {
           Verás su tope de hoy, lo que su tutor no permite y lo que ya llevó. Al final del día le llega <span className="marcatextos font-bold">un solo cobro</span> a su tutor.
         </p>
         {flash?.kind === "error" && <p className="mt-4 font-semibold text-sandia">{flash.message}</p>}
-        <div className="mx-auto mt-6 flex max-w-sm justify-center gap-4 text-sm font-bold">
+        <div className="mx-auto mt-6 flex max-w-md flex-wrap justify-center gap-x-4 gap-y-2 text-sm font-bold">
           <span className="flex items-center gap-1.5"><span className="size-3 rounded-full border border-tinta bg-hoja" /> Puede pedir</span>
           <span className="flex items-center gap-1.5"><span className="size-3 rounded-full border border-tinta bg-mango" /> Le queda poco</span>
-          <span className="flex items-center gap-1.5"><span className="size-3 rounded-full border border-tinta bg-sandia" /> No puede</span>
+          <span className="flex items-center gap-1.5"><span className="size-3 rounded-full border border-tinta bg-sandia" /> No puede hoy</span>
+          <span className="flex items-center gap-1.5"><span className="size-3 rounded-full border border-tinta bg-tinta-3" /> Falta permiso del tutor</span>
         </div>
       </div>
     </div>

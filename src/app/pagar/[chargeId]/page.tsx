@@ -15,6 +15,7 @@ export const metadata: Metadata = { title: "Pagar el resumen del día", robots: 
 
 const dayFmt = new Intl.DateTimeFormat("es-MX", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
 const timeFmt = new Intl.DateTimeFormat("es-MX", { timeZone: "America/Mexico_City", hour: "numeric", minute: "2-digit" });
+const secFmt = new Intl.DateTimeFormat("es-MX", { timeZone: "America/Mexico_City", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
 
 export default function PagarPage({ params }: PageProps<"/pagar/[chargeId]">) {
   return (
@@ -52,6 +53,30 @@ async function Body({ params }: { params: PageProps<"/pagar/[chargeId]">["params
   const demo = isDemoCharge(charge);
   const liveQr = s.charges.find((q) => q.expiresAt && q.expiresAt > now);
   const paid = s.status === "PAID";
+
+  // Bitácora: lo que pasó con este resumen en pey, con horas reales (sirve al jurado para ver la integración).
+  const allCharges = await db.charge.findMany({ where: { summaryId: s.id }, orderBy: { createdAt: "asc" } });
+  const events = await db.webhookEvent.findMany({
+    where: { OR: allCharges.flatMap((c) => [c.peyTransactionId, c.peyQrId].filter((x): x is string => !!x).map((id) => ({ payload: { path: ["transactionId"], equals: id } }))) },
+    select: { peyEventId: true, type: true, processedAt: true, payload: true },
+  });
+  const log: { at: Date; text: string; ok?: boolean }[] = [];
+  for (const c of allCharges) {
+    const what = c.kind === "PUSH" ? "Cobro CoDi al celular (POST /codi/pn)" : "QR CoDi de respaldo (POST /codi/qr)";
+    if (isDemoCharge(c)) log.push({ at: c.createdAt, text: `${what}: demostración, no se manda a pey` });
+    else if (c.status === "FAILED") log.push({ at: c.createdAt, text: `${what}: pey lo rechazó (${c.errorMessage ?? "error"})` });
+    else log.push({ at: c.createdAt, text: `${what}: pey lo envió a tu banco${c.peyTransactionId ? ` · folio ${c.peyTransactionId.slice(-6)}` : ""}` });
+  }
+  for (const e of events) {
+    const viaReconcile = e.peyEventId.startsWith("reconcile:");
+    log.push({
+      at: e.processedAt,
+      ok: true,
+      text: viaReconcile ? "Recreo consultó a pey (GET /transaction): pagado" : `Webhook firmado de pey: ${e.type === "codi.qr.payment_received" ? "pago con QR" : "pago al celular"} recibido`,
+    });
+  }
+  if (s.status === "PAID" && s.method === "CASH" && s.paidAt) log.push({ at: s.paidAt, ok: true, text: "La tiendita registró el pago en efectivo" });
+  log.sort((a, b) => a.at.getTime() - b.at.getTime());
 
   const byChild = new Map<string, { name: string; items: string[] }>();
   for (const o of s.orders) {
@@ -95,6 +120,10 @@ async function Body({ params }: { params: PageProps<"/pagar/[chargeId]">["params
         </ul>
         <p className="border-t-2 border-tinta bg-papel px-5 py-3 text-sm text-tinta-2">
           {s.store.name} · Recibe: {s.store.beneficiaryName || "la cuenta registrada en pey"}
+          <span className="mt-1 block text-xs">
+            El dinero va directo a la cuenta bancaria de la tiendita; Recreo nunca lo guarda.
+            {s.store.beneficiaryName ? "" : " En esta demostración se cobra a la cuenta de prueba de pey."}
+          </span>
         </p>
       </section>
 
@@ -121,7 +150,8 @@ async function Body({ params }: { params: PageProps<"/pagar/[chargeId]">["params
               <>
                 <QrImage value={liveQr.qrString} downloadName={`recreo-${s.dayKey}.png`} />
                 <p className="text-sm text-tinta-2">
-                  En la app de tu banco: <b>CoDi → Pagar con QR</b>. Desde este mismo celular, guarda el QR y súbelo desde tu galería.
+                  En la app de tu banco: <b>CoDi → Pagar con QR</b>. Desde este mismo celular, guarda el QR y súbelo desde tu galería. Si tu banco aún
+                  no tiene CoDi activo, búscalo como “CoDi” o “Cobrar y pagar con QR”: se activa en un par de minutos.
                 </p>
               </>
             ) : (
@@ -134,6 +164,25 @@ async function Body({ params }: { params: PageProps<"/pagar/[chargeId]">["params
         </section>
       )}
 
+      {log.length > 0 && (
+        <details className="estampa p-5" open={paid}>
+          <summary className="cursor-pointer font-display text-lg font-bold">🧾 Bitácora del cobro con pey</summary>
+          <ol className="mt-3 space-y-2 border-l-2 border-dashed border-tinta pl-4">
+            {log.map((l, i) => (
+              <li key={i} className="relative text-sm">
+                <span className={`absolute -left-[1.42rem] top-1 size-3 rounded-full border-2 border-tinta ${l.ok ? "bg-hoja" : "bg-mango"}`} />
+                <span className="font-mono text-tinta-2">{secFmt.format(l.at)}</span> · {l.text}
+              </li>
+            ))}
+            {paid && s.paidAt && (
+              <li className="relative text-sm font-bold">
+                <span className="absolute -left-[1.42rem] top-1 size-3 rounded-full border-2 border-tinta bg-hoja" />
+                <span className="font-mono text-tinta-2">{secFmt.format(s.paidAt)}</span> · Resumen del día pagado ✓
+              </li>
+            )}
+          </ol>
+        </details>
+      )}
     </>
   );
 }

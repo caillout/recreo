@@ -113,6 +113,14 @@ export function RegistrationForm({ jury }: { jury: boolean }) {
                 {digits.length === 10 ? "✓ 10 dígitos" : `${digits.length} de 10 dígitos`}
               </span>
             </label>
+            <details className="rounded-xl border-2 border-dashed border-tinta-3 bg-papel px-4 py-3">
+              <summary className="cursor-pointer font-bold">¿No sabes si tienes CoDi?</summary>
+              <div className="mt-2 space-y-1.5 text-[0.95rem] text-tinta-2">
+                <p>CoDi es el cobro digital del Banco de México y viene dentro de la app de casi todos los bancos.</p>
+                <p>Búscalo en tu app como <b>CoDi</b> o <b>Cobrar y pagar con QR</b> y actívalo con tu celular; toma un par de minutos.</p>
+                <p>¿No lo tienes? No pasa nada: cada cobro trae un <b>QR</b> que pagas desde cualquier banco con CoDi o guardándolo en tu galería.</p>
+              </div>
+            </details>
           </>
         )}
 
@@ -200,7 +208,10 @@ export function RegistrationForm({ jury }: { jury: boolean }) {
             <div className="space-y-3 rounded-2xl border-2 border-tinta bg-papel p-4">
               <p className="font-display text-xl font-semibold">Así funciona tu cobro</p>
               <ul className="space-y-1.5 text-[0.95rem]">
-                <li>🔔 Cada tarde te llega <b>un solo cobro CoDi</b> a tu celular con lo que comió{names.length > 1 ? "n" : ""} {names.join(" y ") || "tu hijo"}.</li>
+                <li>
+                  🔔 Cada tarde te llega <b>un solo cobro CoDi</b> a tu celular por lo que comió{names.length > 1 ? "n" : ""} {names.join(" y ") || "tu hijo"}. Tú lo
+                  apruebas en la app de tu banco; tienes hasta el día siguiente a mediodía.
+                </li>
                 <li>🧾 Nunca será más de {pesos(Math.round(totalCap * 100))} al día: es el tope que tú pusiste.</li>
                 <li>
                   🚫 No se le venderá con Recreo:{" "}

@@ -223,3 +223,12 @@ export async function getTutorView(token: string, now = new Date()) {
 }
 
 export type TutorView = NonNullable<Awaited<ReturnType<typeof getTutorView>>>;
+
+/** Cambia el link privado: el anterior deja de servir (por si se reenvió por error). */
+export async function rotateTutorToken(token: string): Promise<{ ok: true; token: string } | { ok: false; error: string }> {
+  const tutor = await tutorByToken(token);
+  if (!tutor) return { ok: false, error: "Link no válido." };
+  const fresh = newAccessToken();
+  await db.tutor.update({ where: { id: tutor.id }, data: { accessToken: fresh } });
+  return { ok: true, token: fresh };
+}

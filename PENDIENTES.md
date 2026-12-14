@@ -5,29 +5,27 @@ Guía completa: `docs/guia/README-recreo.md` (solo local). Rúbrica: CoDi/API 30
 El video (≤3 min) debe mostrar el cobro desde que se genera hasta que Recreo reacciona.
 
 ## ▶️ RETOMAR AQUÍ
-Base lista: Next 16 + Prisma (esquema en `prisma/schema.prisma`), cliente de Pey y reglas con pruebas (`npm test`).
-Siguiente: base de datos local + seed, luego la tablet de la tiendita.
+Todo funciona en local (`npm run dev` o el launch "recreo" en el puerto 3100; base local: `npx prisma dev --name recreo --detach`).
+En curso: consejo LLM criticando todo → aplicar cambios → textos de entrega → subir repo → desplegar.
+
+## Pantallas
+- `/` portada con 3 entradas (tutor, tiendita, jurado).
+- `/tienda` tablet (contraseña `ADMIN_PASSWORD` en producción) · `/tienda/cierre` cierre del día en vivo.
+- `/registro` (y `/registro?jurado=1`) · `/t/<token>` link privado del tutor · `/pagar/<id>` pago con QR de respaldo.
+- `/privacidad` (borrador con `[RELLENAR]`).
+- API: `/api/webhooks/pey`, `/api/cron/cierre` (15:30 CDMX), `/api/cron/conciliar` (7:00 CDMX).
 
 ## Decisiones
 - Un cobro al día **por tutor** (suma a los hermanos), no por niño.
 - Vocabulario visible: "pedido", "resumen del día", "un cobro al día". Nunca "cuenta", "anotar", "fiado", "saldo", "monedero".
+- Tutores del seed son `isDemo`: sus cobros nunca salen a Pey ("Simular pago (demo)" en el cierre).
+- Jurado: se registra con su celular, pide en la tablet y toca "Mandarme el cobro ahora" (cierra solo su resumen).
 - Sin CLABE activa a tiempo: se cobra a la cuenta de prueba de Pey; en la demo decir "recibe [titular]".
-
-## Hecho
-- [x] Proyecto, dependencias, archivos útiles de Al Corriente (pey, session, format, url, proxy).
-- [x] Esquema: Store, Tutor, Child, Product, Order, OrderItem, DailySummary, Charge, WebhookEvent.
-- [x] Reglas (tope, categorías, pago pendiente, consentimiento) con pruebas.
-
-## Falta (Claude)
-1. Base local, migración inicial y seed de demo.
-2. Tablet de la tiendita: lista por grado + buscador → niño → productos → "Registrar pedido" con semáforo.
-3. Cierre del día: push por tutor, QR de respaldo `/pagar/<id>`, webhook, respaldo con `GET /transaction`, cron.
-4. Tutor: registro, reglas, consentimiento, link privado "qué comió hoy", historial y estado del cobro, borrar datos.
-5. Modo jurado ($0.01), marca, `/privacidad`, Open Graph, 404.
-6. Textos de entrega en `docs/entrega/`.
+- `npm test` (30 pruebas puras) y `npm run test:db` (12 contra la base local con Pey simulado).
 
 ## Falta (usuario)
-- [ ] pey.build: tienda y proyecto "Recreo", API key propia (`recreo-produccion`).
+- [x] pey.build: tienda y API key (ya está en `.env` local; probada con una consulta sin cobro).
 - [ ] Registrar CLABE (alias "Recreo", titular con nombre legal exacto). Tarda hasta 5 días hábiles.
-- [ ] Repo en GitHub, proyecto en Vercel + Prisma Postgres, webhook de Pey, variables de entorno.
-- [ ] Prueba real de $0.01, video, portal.
+- [ ] Vercel: importar repo `recreo`, Storage → Prisma Postgres, variables (ver `.env.example`) y Redeploy.
+- [ ] Webhook en pey: `https://<dominio>/api/webhooks/pey`, copiar `whsec_...` a Vercel.
+- [ ] Prueba real de $0.01 (modo jurado con tu celular), video, portal.

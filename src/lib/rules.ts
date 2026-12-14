@@ -7,13 +7,16 @@
 //  - Sin consentimiento del tutor no se registra nada.
 //  - El cobro sale el mismo día, sin intereses ni plazos.
 
+// El catálogo de la tiendita sigue los lineamientos de alimentación saludable de la SEP para
+// escuelas (sin refrescos ni comida chatarra). Las categorías son las que una familia suele querer
+// limitar además de eso. Los nombres internos del enum se quedan por compatibilidad con la base.
 export const CATEGORY_LABEL = {
   COMIDA: "Comida",
   FRUTA: "Fruta y verdura",
-  BEBIDA: "Agua, jugo y leche",
-  REFRESCO: "Refrescos",
-  DULCE: "Dulces",
-  BOTANA: "Papitas y frituras",
+  BEBIDA: "Agua y leche",
+  REFRESCO: "Jugos y aguas de sabor",
+  DULCE: "Postres y pan dulce",
+  BOTANA: "Snacks",
   PAPELERIA: "Papelería",
 } as const;
 
@@ -21,7 +24,7 @@ export type Category = keyof typeof CATEGORY_LABEL;
 export const CATEGORIES = Object.keys(CATEGORY_LABEL) as Category[];
 
 /** Categorías que se sugiere bloquear al registrar a un niño (el tutor decide). */
-export const SUGGESTED_BLOCKS: Category[] = ["REFRESCO", "DULCE"];
+export const SUGGESTED_BLOCKS: Category[] = ["DULCE"];
 
 export interface RuleChild {
   firstName: string;

@@ -31,5 +31,7 @@ async function Body({ params, searchParams }: { params: PageProps<"/t/[token]">[
   const view = await getTutorView(token);
   if (!view) notFound();
   const link = `${await getBaseUrl()}/t/${token}`;
-  return <TutorPanel view={view} token={token} link={link} isNew={sp.nuevo === "1"} nowIso={new Date().toISOString()} />;
+  // Solo el tutor jurado ve la contraseña de la tablet de demostración (también va en las instrucciones de entrega).
+  const tabletPassword = view.tutor.isJury ? process.env.ADMIN_PASSWORD || null : null;
+  return <TutorPanel view={view} token={token} link={link} isNew={sp.nuevo === "1"} nowIso={new Date().toISOString()} tabletPassword={tabletPassword} />;
 }

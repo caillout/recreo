@@ -23,8 +23,9 @@ export default function Home() {
       <main>
         <Hero />
         <HowItWorks />
-        <NotCredit />
+        <MoneyFlow />
         <MinorsData />
+        <Faq />
         <LastCall />
       </main>
 
@@ -47,8 +48,8 @@ function Hero() {
           Lo que tu hijo comió hoy, <span className="marcatextos box-decoration-clone px-1">un solo cobro al día.</span>
         </h1>
         <p className="mt-5 max-w-xl text-lg leading-relaxed text-tinta-2 sm:text-xl">
-          En el recreo tu hijo pide sin llevar dinero. La tiendita toca su nombre, Recreo revisa tus reglas y en la tarde te
-          llega <strong className="text-tinta">un solo cobro por CoDi</strong> con el detalle de lo que comió.
+          <strong className="text-tinta">Tu hijo compra en la tiendita sin llevar dinero. Tú pagas en la tarde con un solo cobro CoDi.</strong>{" "}
+          La tiendita toca su nombre, Recreo revisa tus reglas y en tu link ves el detalle de lo que comió.
         </p>
 
         <div className="mt-8 grid gap-3 sm:max-w-xl">
@@ -85,39 +86,48 @@ function Cta({ href, tone, emoji, who, action }: { href: string; tone: string; e
 /** Celular de mentiritas con la notificación del cobro. Puro HTML/CSS. */
 function PhoneMock() {
   return (
-    <div className="relative w-[290px] rotate-2 sm:w-[320px]" role="img" aria-label="Celular del tutor con el cobro de Recreo: Sofía, torta más agua, 35 pesos">
+    <div
+      className="relative w-[290px] rotate-2 sm:w-[320px]"
+      role="img"
+      aria-label="Celular del tutor con la solicitud de cobro CoDi de su banco: Recreo 13 dic, Sofía y Diego, 62 pesos. Aparte, en su link de Recreo, el detalle de lo que comió cada uno."
+    >
       <div className="rounded-[2.75rem] border-[3px] border-tinta bg-tinta p-3 shadow-estampa-lg">
-        <div className="relative overflow-hidden rounded-[2.1rem] bg-papel-2 px-4 pt-10 pb-8">
+        <div className="relative overflow-hidden rounded-[2.1rem] bg-papel-2 px-4 pt-10 pb-7">
           <div className="absolute top-3 left-1/2 h-5 w-24 -translate-x-1/2 rounded-full bg-tinta" />
           <p className="text-center font-display text-6xl font-semibold tabular">17:05</p>
-          <p className="text-center text-sm font-semibold text-tinta-2">martes, a la salida</p>
+          <p className="text-center text-sm font-semibold text-tinta-2">viernes, a la salida</p>
 
-          <div className="mt-8 animate-rise rounded-2xl border-2 border-tinta bg-white p-3.5 shadow-estampa">
+          {/* Lo que manda el banco: solo concepto y monto */}
+          <div className="mt-6 animate-rise rounded-2xl border-2 border-tinta bg-white p-3.5 shadow-estampa">
             <div className="flex items-center gap-2 text-xs font-bold text-tinta-2">
-              <span className="grid size-6 place-items-center rounded-full border-2 border-tinta bg-mango">
-                <Bell className="size-[75%] -rotate-12 text-mango-claro" />
-              </span>
-              Recreo · CoDi
+              <span className="grid size-6 place-items-center rounded-md border-2 border-tinta bg-cielo text-[10px] text-white">$</span>
+              Tu banco · Cobro CoDi
               <span className="ml-auto font-semibold">ahora</span>
             </div>
-            <p className="mt-2 font-bold leading-snug">Sofía: torta + agua</p>
+            <p className="mt-2 font-bold leading-snug">Recreo 13 dic: Sofía y Diego</p>
             <div className="mt-1 flex items-end justify-between">
-              <p className="font-display text-3xl font-bold tabular">$35</p>
-              <span className="rounded-full border-2 border-tinta bg-hoja px-3 py-1 text-sm font-bold text-white">Pagar</span>
+              <p className="font-display text-3xl font-bold tabular">$62</p>
+              <span className="rounded-full border-2 border-tinta bg-hoja px-3 py-1 text-sm font-bold text-white">Aprobar</span>
             </div>
           </div>
 
+          {/* Lo que ve en su link de Recreo */}
           <div className="mt-3 rounded-2xl border-2 border-dashed border-tinta-3 bg-white/70 p-3 text-sm">
-            <p className="font-bold">Así se ve el detalle</p>
+            <p className="flex items-center gap-1.5 font-bold">
+              <span className="grid size-5 place-items-center rounded-full border-2 border-tinta bg-mango">
+                <Bell className="size-[75%] -rotate-12 text-mango-claro" />
+              </span>
+              En tu link de Recreo ves el detalle
+            </p>
             <ul className="mt-1.5 space-y-1 text-tinta-2">
-              <li className="flex justify-between"><span>🥪 Torta de jamón</span><span className="tabular">$25</span></li>
-              <li className="flex justify-between"><span>💧 Agua</span><span className="tabular">$10</span></li>
+              <li className="flex justify-between"><span>Sofía · torta + agua</span><span className="tabular">$35</span></li>
+              <li className="flex justify-between"><span>Diego · quesadilla + fruta</span><span className="tabular">$27</span></li>
             </ul>
           </div>
 
-          <div className="mt-3 flex justify-center">
-            <LightChip light="green" label="Lo confirma tu banco solito" className="bg-white text-xs" />
-          </div>
+          <p className="mt-3 text-center text-xs leading-snug font-semibold text-tinta-2">
+            Tú lo apruebas en la app de tu banco; Recreo se entera al instante.
+          </p>
         </div>
       </div>
       <span className="absolute -top-4 -left-6 -rotate-12 rounded-xl border-2 border-tinta bg-sandia px-3 py-1 font-display text-lg font-semibold text-white shadow-estampa-sm">
@@ -146,24 +156,31 @@ function HowItWorks() {
                 <LimitBar spentCents={1000} pendingCents={2500} limitCents={4000} className="mt-1" />
               </div>
               <div className="flex flex-wrap gap-1.5">
-                <LightChip light="red" label="Refrescos no" className="text-xs" />
-                <LightChip light="red" label="Dulces no" className="text-xs" />
-                <LightChip light="green" label="Fruta sí" className="text-xs" />
+                <LightChip light="red" label="Postres no" className="text-xs" />
+                <LightChip light="red" label="Jugos no" className="text-xs" />
+                <LightChip light="green" label="Fruta y verdura sí" className="text-xs" />
               </div>
             </div>
           </Step>
 
           <Step n={2} color="bg-hoja" title="En el recreo, la tiendita toca su nombre" text="Sin efectivo, sin pulseras ni aparatos. Toca el nombre, los productos y listo. Si algo no está permitido, la tablet lo avisa.">
             <div className="grid grid-cols-3 gap-1.5 text-center text-xs font-bold">
-              {["Mateo", "Sofía", "Valeria"].map((n) => (
+              {[
+                { n: "Diego", dot: "bg-mango" },
+                { n: "Sofía", dot: "bg-hoja" },
+                { n: "Valeria", dot: "bg-tinta-3" },
+              ].map(({ n, dot }) => (
                 <span
                   key={n}
                   className={cx(
                     "rounded-lg border-2 border-tinta px-1 py-2",
-                    n === "Sofía" ? "bg-mango-claro shadow-estampa-sm" : "bg-white",
+                    n === "Sofía" ? "bg-mango-claro shadow-estampa-sm" : n === "Valeria" ? "bg-papel-2" : "bg-white",
                   )}
                 >
-                  {n}
+                  <span className="flex items-center justify-center gap-1">
+                    <span className={cx("size-2 rounded-full border border-tinta", dot)} aria-hidden />
+                    {n}
+                  </span>
                   <span className="block font-semibold text-tinta-3">3° A</span>
                 </span>
               ))}
@@ -172,13 +189,26 @@ function HowItWorks() {
                 <span className="tabular">$35</span>
               </span>
             </div>
+            <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs font-semibold text-tinta-2" aria-label="Qué significa cada color">
+              {[
+                { dot: "bg-hoja", t: "Puede pedir" },
+                { dot: "bg-mango", t: "Casi llega a su tope" },
+                { dot: "bg-sandia", t: "Tope alcanzado o día sin pagar" },
+                { dot: "bg-tinta-3", t: "Sin permiso del tutor" },
+              ].map(({ dot, t }) => (
+                <li key={t} className="flex items-start gap-1.5">
+                  <span className={cx("mt-1 size-2 shrink-0 rounded-full border border-tinta", dot)} aria-hidden />
+                  {t}
+                </li>
+              ))}
+            </ul>
           </Step>
 
-          <Step n={3} color="bg-cielo" title="En la tarde, un solo cobro CoDi con el detalle" text="Te llega al celular y lo pagas con tu app del banco. Si tienes dos o más hijos en la escuela, va todo junto en un mismo cobro.">
+          <Step n={3} color="bg-cielo" title="En la tarde, un solo cobro CoDi" text="Te llega al celular y tú lo apruebas en la app de tu banco. Si tienes dos o más hijos en la escuela, va todo junto. El detalle de lo que comió cada uno lo ves en tu link de Recreo.">
             <div className="rounded-xl border-2 border-tinta bg-white p-3 text-sm">
               <ul className="space-y-1 text-tinta-2">
                 <li className="flex justify-between"><span>Sofía · torta + agua</span><span className="tabular">$35</span></li>
-                <li className="flex justify-between"><span>Mateo · quesadilla + fruta</span><span className="tabular">$27</span></li>
+                <li className="flex justify-between"><span>Diego · quesadilla + fruta</span><span className="tabular">$27</span></li>
               </ul>
               <div className="mt-2 flex justify-between border-t-2 border-dashed border-linea pt-2 font-bold text-tinta">
                 <span>Un solo cobro hoy</span>
@@ -190,7 +220,7 @@ function HowItWorks() {
 
         <p className="mx-auto mt-10 max-w-2xl text-center text-lg text-tinta-2">
           Lo que solo CoDi permite: la tiendita le cobra al celular de alguien que <span className="marcatextos font-bold text-tinta">no está en la escuela</span>.
-          Tú pagas desde el trabajo o la casa, y el banco confirma el pago en automático. Nada de mandar capturas.
+          Tú apruebas el pago desde el trabajo o la casa, y en cuanto lo haces, tu banco le avisa a Recreo. Nada de mandar capturas.
         </p>
       </div>
     </section>
@@ -229,36 +259,44 @@ function SectionTitle({ kicker, title, light = false }: { kicker: string; title:
   );
 }
 
-/* ───────── Por qué no es crédito (en el pizarrón) ───────── */
+/* ───────── El camino del dinero (en el pizarrón) ───────── */
 
-const NOT_CREDIT: { title: string; text: string }[] = [
-  { title: "Se cobra el mismo día", text: "Lo de hoy se cobra hoy en la tarde. No se junta para fin de mes ni se reparte en plazos." },
-  { title: "Sin costo y sin intereses", text: "No hay comisiones para el tutor ni intereses de ningún tipo. Pagas exactamente lo que tu hijo comió." },
-  { title: "El tope lo pones tú", text: "Tu tope diario es lo más que la tiendita puede esperar cobrar por un día. Ni un peso más." },
-  { title: "Si no se pagó, se pausa", text: "Si un día queda sin pagar, tu hijo no puede pedir con Recreo hasta que se pague. Con efectivo sigue comprando normal." },
-  { title: "Nada de prepagar", text: "No hay recargas ni dinero guardado en ningún lado. Solo pagas lo que ya se comió." },
+const MONEY_FLOW: { title: string; text: string }[] = [
+  {
+    title: "Directo a la tiendita",
+    text: "Cada tiendita cobra directo a su propio banco, con la CLABE que registró en pey. El dinero va de tu banco al de la tiendita: Recreo nunca lo tiene.",
+  },
+  {
+    title: "Hoy pagas lo de hoy",
+    text: "Solo lo que tu hijo de verdad consumió, y nunca más que el tope que tú pusiste. Sin intereses, sin comisiones, sin recargas ni dinero guardado.",
+  },
+  {
+    title: "Si un día queda sin pagar, se pausa",
+    text: "Tu hijo no puede pedir con Recreo hasta que se pague ese día. En efectivo sí puede seguir comprando, como siempre.",
+  },
 ];
 
-function NotCredit() {
+function MoneyFlow() {
   return (
     <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-20">
       <div className="relative rounded-[2rem] border-[6px] border-[#8a5a2b] bg-tinta px-5 py-12 text-papel shadow-estampa-lg sm:px-10">
-        <SectionTitle kicker="Sin letras chiquitas" title={<>Recreo no es crédito.</>} light />
+        <SectionTitle kicker="El camino de tu dinero" title="Recreo nunca guarda tu dinero." light />
         <p className="mx-auto mt-3 max-w-2xl text-center text-lg text-papel/80">
-          No le prestamos a nadie: la tiendita registra lo que tu hijo pidió y ese mismo día te llega el cobro.
+          No hay recargas anticipadas ni dinero esperando en una app. Pagas en la tarde lo que ya se comió, y llega directo a
+          la tiendita.
         </p>
 
-        <ul className="mt-10 grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
-          {NOT_CREDIT.map((item, i) => (
+        <ul className="mt-10 grid gap-x-10 gap-y-7 md:grid-cols-3">
+          {MONEY_FLOW.map((item, i) => (
             <li key={item.title} className="flex gap-3">
               <span
                 className={cx(
                   "mt-0.5 grid size-8 shrink-0 place-items-center rounded-full border-2 border-papel font-display font-bold",
-                  ["text-mango", "text-hoja-claro", "text-cielo-claro", "text-sandia-claro", "text-uva-claro"][i],
+                  ["text-mango", "text-hoja-claro", "text-cielo-claro"][i],
                 )}
                 aria-hidden
               >
-                ✓
+                {i + 1}
               </span>
               <div>
                 <h3 className="font-display text-xl font-semibold">{item.title}</h3>
@@ -320,6 +358,82 @@ function MinorsData() {
             </ul>
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/* ───────── Preguntas ───────── */
+
+const FAQ: { q: string; a: ReactNode }[] = [
+  {
+    q: "¿Y si otro niño dice que es mi hijo?",
+    a: (
+      <>
+        La tiendita lo busca por nombre y grado, y tu tope diario limita lo más que se puede pedir a su nombre. Además, en tu
+        link ves cada pedido con su hora en el momento en que se hace; si algo no te cuadra, puedes bajar el tope o pausar los
+        pedidos desde ahí mismo.
+      </>
+    ),
+  },
+  {
+    q: "¿Qué es CoDi y qué pasa si no lo tengo activo?",
+    a: (
+      <>
+        CoDi es el cobro digital del Banco de México y ya viene en la app de tu banco. Se activa en minutos desde la sección
+        CoDi de tu app. Si no lo activas, también puedes pagar escaneando un código QR o guardándolo en tu galería para
+        pagarlo desde tu banco.
+      </>
+    ),
+  },
+  {
+    q: "¿Cuándo me llega el cobro y hasta cuándo lo pago?",
+    a: (
+      <>
+        Te llega en la tarde, cuando cierra la tiendita. Puedes pagarlo hasta mañana a mediodía; si para entonces no se pagó,
+        los pedidos con Recreo se pausan hasta que se pague.
+      </>
+    ),
+  },
+  {
+    q: "¿Qué gana la tiendita?",
+    a: (
+      <>
+        Vende aunque el niño no traiga dinero, sin terminal ni comisiones por tarjeta y sin andar dando cambio. Y el banco le
+        confirma cada pago, así que no tiene que revisar capturas ni perseguir a nadie.
+      </>
+    ),
+  },
+  {
+    q: "¿Qué pasa con la comida chatarra?",
+    a: (
+      <>
+        El catálogo de la tiendita sigue los lineamientos de alimentación saludable de la SEP para escuelas. Además, cada
+        familia decide qué no puede comprar su hijo, por ejemplo postres o jugos.
+      </>
+    ),
+  },
+];
+
+function Faq() {
+  return (
+    <section className="mx-auto max-w-3xl px-5 pb-16 sm:px-8 lg:pb-20">
+      <SectionTitle kicker="Preguntas" title="Lo que nos preguntan seguido." />
+      <div className="mt-8 space-y-3">
+        {FAQ.map(({ q, a }) => (
+          <details key={q} className="estampa group p-0 open:shadow-estampa-lg">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-display text-lg font-semibold [&::-webkit-details-marker]:hidden">
+              {q}
+              <span
+                className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-tinta bg-mango-claro text-xl leading-none transition-transform group-open:rotate-45"
+                aria-hidden
+              >
+                +
+              </span>
+            </summary>
+            <p className="px-5 pb-5 leading-relaxed text-tinta-2">{a}</p>
+          </details>
+        ))}
       </div>
     </section>
   );

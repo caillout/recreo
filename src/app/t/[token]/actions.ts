@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { ChargeError, closeSummaryNow } from "@/lib/charges";
 import { db } from "@/lib/db";
 import { todayKey } from "@/lib/format";
-import { deleteTutorData, tutorByToken, updateChildRules } from "@/lib/tutors";
+import { deleteTutorData, rotateTutorToken, tutorByToken, updateChildRules } from "@/lib/tutors";
 
 export async function updateRulesAction(token: string, childId: string, input: { dailyLimit: number; blocked: string[] }) {
   const r = await updateChildRules(token, childId, input);
@@ -30,4 +30,8 @@ export async function chargeMeNowAction(token: string): Promise<{ ok: boolean; m
   } catch (e) {
     return { ok: false, message: e instanceof ChargeError ? e.message : "No pudimos mandar el cobro. Intenta de nuevo." };
   }
+}
+
+export async function rotateLinkAction(token: string) {
+  return rotateTutorToken(token);
 }

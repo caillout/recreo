@@ -12,6 +12,7 @@ const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.
 
 const STORE_ID = "demo-store";
 
+// Catálogo de una tiendita escolar con los lineamientos de alimentación saludable (sin refrescos ni chatarra).
 const PRODUCTS: { name: string; emoji: string; category: Category; price: number }[] = [
   { name: "Torta de jamón", emoji: "🥪", category: "COMIDA", price: 25 },
   { name: "Quesadilla", emoji: "🫓", category: "COMIDA", price: 18 },
@@ -19,14 +20,15 @@ const PRODUCTS: { name: string; emoji: string; category: Category; price: number
   { name: "Molletes", emoji: "🍞", category: "COMIDA", price: 15 },
   { name: "Fruta picada", emoji: "🍉", category: "FRUTA", price: 15 },
   { name: "Pepino con limón", emoji: "🥒", category: "FRUTA", price: 12 },
-  { name: "Yogurt", emoji: "🥣", category: "FRUTA", price: 14 },
+  { name: "Yogurt natural", emoji: "🥣", category: "FRUTA", price: 14 },
   { name: "Agua natural", emoji: "💧", category: "BEBIDA", price: 10 },
-  { name: "Agua de jamaica", emoji: "🌺", category: "BEBIDA", price: 12 },
   { name: "Leche", emoji: "🥛", category: "BEBIDA", price: 14 },
-  { name: "Refresco", emoji: "🥤", category: "REFRESCO", price: 18 },
-  { name: "Paleta", emoji: "🍭", category: "DULCE", price: 5 },
-  { name: "Chocolate", emoji: "🍫", category: "DULCE", price: 12 },
-  { name: "Papitas", emoji: "🥔", category: "BOTANA", price: 15 },
+  { name: "Agua de jamaica", emoji: "🌺", category: "REFRESCO", price: 12 },
+  { name: "Jugo de naranja", emoji: "🧃", category: "REFRESCO", price: 15 },
+  { name: "Gelatina", emoji: "🍮", category: "DULCE", price: 10 },
+  { name: "Pan de elote", emoji: "🌽", category: "DULCE", price: 12 },
+  { name: "Palomitas naturales", emoji: "🍿", category: "BOTANA", price: 10 },
+  { name: "Galletas de avena", emoji: "🍪", category: "BOTANA", price: 8 },
   { name: "Lápiz", emoji: "✏️", category: "PAPELERIA", price: 6 },
   { name: "Cuaderno", emoji: "📓", category: "PAPELERIA", price: 25 },
 ];
@@ -67,7 +69,7 @@ const FAMILIES: { name: string; consent: boolean; yesterday: "paid" | "unpaid" |
 // Lo que comieron ayer (para el historial) y lo que ya pidieron hoy temprano.
 const YESTERDAY_ORDER = ["Torta de jamón", "Agua natural"];
 const TODAY_ORDERS: Record<string, string[]> = {
-  Santiago: ["Torta de jamón", "Agua de jamaica"],
+  Santiago: ["Torta de jamón", "Leche"],
   Valentina: ["Quesadilla", "Fruta picada", "Agua natural"], // le queda poco
   Mateo: ["Molletes"],
 };

@@ -94,7 +94,7 @@ export function CloseBoard(props: Props) {
                   : "Aquí ves en vivo quién ya pagó. El banco lo confirma solo; no hace falta pedir capturas."}
               </p>
               <p className="mt-2 text-sm text-tinta-3">
-                Si nadie lo toca, Recreo cierra solo a las 3:30 pm. Recibe: {props.beneficiary || "la cuenta registrada en pey"}.
+                Si nadie lo toca, Recreo cierra solo a las 3:30 pm. Cada cobro cae directo en: {props.beneficiary || "la cuenta registrada en pey (en la demo, la cuenta de prueba de pey)"}. Recreo nunca guarda el dinero.
               </p>
             </div>
             {open.length > 0 && (

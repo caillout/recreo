@@ -6,7 +6,7 @@ import type { TutorDay, TutorView } from "@/lib/tutors";
 import { CATEGORY_LABEL, type Category } from "@/lib/rules";
 import { CategoryToggles, LimitPicker } from "@/components/rules-editor";
 import { LimitBar, btn, cx, gradeLabel, pesos } from "@/components/ui";
-import { chargeMeNowAction, deleteDataAction, updateRulesAction } from "@/app/t/[token]/actions";
+import { chargeMeNowAction, deleteDataAction, rotateLinkAction, updateRulesAction } from "@/app/t/[token]/actions";
 
 const TZ = "America/Mexico_City";
 const dayFmt = new Intl.DateTimeFormat("es-MX", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
@@ -16,9 +16,9 @@ function dayLabel(dayKey: string) {
   return dayFmt.format(new Date(`${dayKey}T12:00:00Z`));
 }
 
-type Props = { view: TutorView; token: string; link: string; isNew: boolean; nowIso: string };
+type Props = { view: TutorView; token: string; link: string; isNew: boolean; nowIso: string; tabletPassword: string | null };
 
-export function TutorPanel({ view, token, link, isNew, nowIso }: Props) {
+export function TutorPanel({ view, token, link, isNew, nowIso, tabletPassword }: Props) {
   const router = useRouter();
   const watching = view.today?.status === "CHARGED" || view.unpaid.length > 0;
 
@@ -38,7 +38,7 @@ export function TutorPanel({ view, token, link, isNew, nowIso }: Props) {
       </header>
 
       {isNew && <WelcomeCard link={link} jury={view.tutor.isJury} />}
-      {view.tutor.isJury && <JuryCard kid={names[0] ?? "tu niño"} token={token} canCharge={view.today?.status === "OPEN" && view.today.totalCents > 0} charged={view.today?.status === "CHARGED"} />}
+      {view.tutor.isJury && <JuryCard view={view} token={token} tabletPassword={tabletPassword} />}
 
       {view.unpaid.map((d) => (
         <UnpaidBanner key={d.id} day={d} names={names} />
@@ -56,6 +56,8 @@ export function TutorPanel({ view, token, link, isNew, nowIso }: Props) {
       </section>
 
       <History days={view.history} />
+
+      <LinkSafety token={token} />
 
       <DangerZone token={token} />
     </div>
@@ -155,12 +157,12 @@ function TodayCard({ view, nowIso }: { view: TutorView; nowIso: string }) {
         {!day || day.status === "OPEN" ? (
           <p>
             <b>Total hasta ahora: {pesos(day?.totalCents ?? 0)}.</b> Al cerrar la tiendita te llega un solo cobro CoDi a tu celular
-            {new Date(nowIso).getUTCHours() < 21 ? " esta tarde" : ""}.
+            {new Date(nowIso).getUTCHours() < 21 ? " esta tarde" : ""}. Tú lo apruebas en la app de tu banco y tienes hasta mañana a mediodía.
           </p>
         ) : day.status === "CHARGED" ? (
           <>
             <p>
-              <b>Te enviamos el cobro de hoy por {pesos(day.totalCents)}.</b> Ábrelo en tu banco: <i>CoDi → cobros pendientes</i>. Si no te llegó, usa el botón:
+              <b>Te enviamos el cobro de hoy por {pesos(day.totalCents)}.</b> Ábrelo en tu banco: <i>CoDi → cobros pendientes</i>; tienes hasta mañana a mediodía. Si no te llegó o no tienes CoDi activo, usa el botón y paga con QR:
             </p>
             <PayButton day={day} />
             <p className="flex items-center gap-2 text-sm text-tinta-2">
@@ -294,27 +296,58 @@ function WelcomeCard({ link, jury }: { link: string; jury: boolean }) {
   );
 }
 
-function JuryCard({ kid, token, canCharge, charged }: { kid: string; token: string; canCharge: boolean; charged: boolean }) {
+function JuryCard({ view, token, tabletPassword }: { view: TutorView; token: string; tabletPassword: string | null }) {
   const [msg, setMsg] = useState<{ ok: boolean; message: string } | null>(null);
   const [pending, startTransition] = useTransition();
+  const kid = view.children[0];
+  const day = view.today;
+  const step = !day || day.totalCents === 0 ? 1 : day.status === "OPEN" ? 2 : day.status === "CHARGED" ? 3 : 4;
+  const steps = [
+    `La tiendita registra lo que pide ${kid?.firstName ?? "tu niño"}`,
+    "Te mandamos el cobro CoDi",
+    "Lo pagas desde tu banco",
+    "Recreo lo marca pagado solo",
+  ];
   return (
-    <section className="estampa space-y-3 bg-uva-claro p-5">
-      <p className="font-display text-2xl font-bold">⭐ Prueba completa en 2 minutos</p>
-      <ol className="list-decimal space-y-1.5 pl-5">
-        <li>
-          Abre la{" "}
-          <a href="/tienda" target="_blank" className="font-bold underline underline-offset-2">
-            tablet de la tiendita
-          </a>{" "}
-          en otra pestaña, toca a <b>{kid}</b>, agrega <b>⭐ Prueba del jurado ($0.01)</b> y registra el pedido. Prueba también algo que bloqueaste o que pase su tope.
-        </li>
-        <li>Vuelve aquí: verás lo que “comió” {kid} al instante.</li>
-        <li>
-          Toca <b>Mandarme el cobro ahora</b> (en la escuela real sale solo al cerrar la tiendita). Te llega la notificación CoDi a tu banco.
-        </li>
-        <li>Págala y mira cómo esta página cambia sola a <b>✓ Pagado</b>, sin capturas.</li>
+    <section className="estampa space-y-4 bg-uva-claro p-5">
+      <div>
+        <p className="font-display text-2xl font-bold">⭐ Tu prueba de jurado</p>
+        <p className="text-tinta-2">Todo es real: un cobro CoDi de unos centavos a tu celular.</p>
+      </div>
+      <ol className="grid gap-2 sm:grid-cols-4">
+        {steps.map((t, i) => (
+          <li
+            key={t}
+            className={cx(
+              "rounded-xl border-2 border-tinta px-3 py-2 text-sm font-bold",
+              i + 1 < step ? "bg-hoja-claro" : i + 1 === step ? "bg-mango shadow-estampa-sm" : "bg-white text-tinta-3",
+            )}
+          >
+            {i + 1 < step ? "✓ " : `${i + 1}. `}
+            {t}
+          </li>
+        ))}
       </ol>
-      {canCharge && (
+
+      {step === 1 && kid && (
+        <div className="space-y-2">
+          <a href={`/tienda?nino=${kid.id}`} target="_blank" className={cx(btn.base, btn.primary, btn.lg, "w-full")}>
+            🛒 Abrir la tiendita con {kid.firstName}
+          </a>
+          <p className="text-sm">
+            Se abre la tablet con <b>{kid.firstName}</b> y la <b>⭐ Prueba del jurado ($0.01)</b> ya en el carrito: toca “Registrar pedido”. Prueba también algo
+            que bloqueaste o que pase su tope.
+            {tabletPassword ? (
+              <>
+                {" "}
+                Contraseña de la tablet: <code className="rounded bg-white px-1.5 py-0.5 font-bold">{tabletPassword}</code>
+              </>
+            ) : null}
+          </p>
+          <p className="text-sm text-tinta-2">Vuelve a esta pestaña: el pedido aparece aquí solo.</p>
+        </div>
+      )}
+      {step === 2 && (
         <button
           onClick={() => startTransition(async () => setMsg(await chargeMeNowAction(token)))}
           disabled={pending}
@@ -323,8 +356,58 @@ function JuryCard({ kid, token, canCharge, charged }: { kid: string; token: stri
           {pending ? "Mandando a tu celular…" : "🔔 Mandarme el cobro ahora"}
         </button>
       )}
-      {charged && !msg && <p className="font-semibold">🔔 Tu cobro ya salió. Revisa tu banco o usa el botón de pagar de abajo.</p>}
+      {step === 2 && <p className="text-sm text-tinta-2">En una escuela real sale solo al cerrar la tiendita, una vez al día.</p>}
+      {step === 3 && day && day.charge?.status === "FAILED" && (
+        <button
+          onClick={() => startTransition(async () => setMsg(await chargeMeNowAction(token)))}
+          disabled={pending}
+          className={cx(btn.base, btn.primary, btn.md, "w-full")}
+        >
+          {pending ? "Reintentando…" : "El cobro no salió: intentar de nuevo"}
+        </button>
+      )}
+      {step === 3 && day && (
+        <div className="space-y-2">
+          <p className="font-semibold">🔔 Revisa tu banco: CoDi → cobros pendientes. ¿No te llegó o no tienes CoDi? Paga con QR:</p>
+          <PayButton day={day} />
+        </div>
+      )}
+      {step === 4 && <p className="animate-pop font-display text-xl font-bold">🎉 ¡Listo! Tu banco confirmó el pago y Recreo lo marcó solo.</p>}
       {msg && <p className={cx("rounded-xl border-2 border-tinta px-3 py-2 font-semibold", msg.ok ? "bg-hoja-claro" : "bg-sandia-claro")}>{msg.message}</p>}
+    </section>
+  );
+}
+
+function LinkSafety({ token }: { token: string }) {
+  const router = useRouter();
+  const [confirming, setConfirming] = useState(false);
+  const [pending, startTransition] = useTransition();
+  function rotate() {
+    startTransition(async () => {
+      const r = await rotateLinkAction(token);
+      if (r.ok) router.replace(`/t/${r.token}?nuevo=1`);
+    });
+  }
+  return (
+    <section className="rounded-2xl border-2 border-dashed border-tinta-3 p-5">
+      <p className="font-display text-lg font-semibold">🔒 Tu link es tu llave</p>
+      <p className="text-sm text-tinta-2">
+        Quien tenga este link ve lo que come tu hijo y puede cambiar sus reglas. Si lo compartiste por error, genera uno nuevo: el anterior deja de servir.
+      </p>
+      {!confirming ? (
+        <button onClick={() => setConfirming(true)} className="mt-3 font-bold underline underline-offset-2">
+          Generar un link nuevo
+        </button>
+      ) : (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button onClick={() => setConfirming(false)} className={cx(btn.base, btn.light, btn.sm)}>
+            Cancelar
+          </button>
+          <button onClick={rotate} disabled={pending} className={cx(btn.base, btn.dark, btn.sm)}>
+            {pending ? "Generando…" : "Sí, generar link nuevo"}
+          </button>
+        </div>
+      )}
     </section>
   );
 }

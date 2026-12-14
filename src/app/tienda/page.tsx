@@ -7,20 +7,22 @@ import { getCounter, getStore } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Tiendita" };
 
-export default function TiendaPage() {
+export default function TiendaPage({ searchParams }: PageProps<"/tienda">) {
   return (
     <Suspense fallback={<CounterSkeleton />}>
-      <CounterLoader />
+      <CounterLoader searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function CounterLoader() {
+async function CounterLoader({ searchParams }: { searchParams: PageProps<"/tienda">["searchParams"] }) {
   await connection();
+  const sp = await searchParams;
+  const initialChildId = typeof sp.nino === "string" ? sp.nino : null;
   const now = new Date();
   const store = await getStore();
   const data = await getCounter(store.id, now);
-  return <Counter storeName={store.name} schoolName={store.schoolName} nowIso={now.toISOString()} {...data} />;
+  return <Counter storeName={store.name} schoolName={store.schoolName} nowIso={now.toISOString()} initialChildId={initialChildId} {...data} />;
 }
 
 function CounterSkeleton() {

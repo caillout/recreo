@@ -9,9 +9,9 @@ const EMOJI: Record<Category, string> = {
   COMIDA: "🥪",
   FRUTA: "🍉",
   BEBIDA: "💧",
-  REFRESCO: "🥤",
-  DULCE: "🍭",
-  BOTANA: "🥔",
+  REFRESCO: "🧃",
+  DULCE: "🍮",
+  BOTANA: "🍿",
   PAPELERIA: "✏️",
 };
 
