@@ -5,8 +5,10 @@ Guía completa: `docs/guia/README-recreo.md` (solo local). Rúbrica: CoDi/API 30
 El video (≤3 min) debe mostrar el cobro desde que se genera hasta que Recreo reacciona.
 
 ## ▶️ RETOMAR AQUÍ
-Todo funciona en local (`npm run dev` o el launch "recreo" en el puerto 3100; base local: `npx prisma dev --name recreo --detach`).
-En curso: consejo LLM criticando todo → aplicar cambios → textos de entrega → subir repo → desplegar.
+Código completo, revisado por el consejo (reporte en `docs/council/`, solo local) y con sus cambios aplicados.
+Repo privado: https://github.com/caillout/recreo (push a `main` desplegará en cuanto Vercel esté conectado).
+Siguiente: el usuario conecta Vercel + Prisma Postgres + webhook de pey → seed en producción → prueba real de $0.01 (push y QR) → video → portal.
+Textos de entrega listos en `docs/entrega/` (rellenar URL, contraseña y link del repo).
 
 ## Pantallas
 - `/` portada con 3 entradas (tutor, tiendita, jurado).
