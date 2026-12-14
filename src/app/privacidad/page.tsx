@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 const RESPONSABLE = "Recreo";
 const DOMICILIO = "Querétaro, Qro., México";
-const CORREO = "[RELLENAR: correo]";
+const CORREO = "recreo.contacto@gmail.com";
 const ACTUALIZADO = "14 de diciembre de 2026";
 const VERSION = "2026-12";
 

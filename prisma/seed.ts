@@ -81,7 +81,7 @@ async function main() {
 
   await db.store.deleteMany({ where: { id: STORE_ID } });
   const store = await db.store.create({
-    data: { id: STORE_ID, name: "Tiendita escolar", schoolName: "Primaria Benito Juárez (demo)" },
+    data: { id: STORE_ID, name: "Tiendita escolar", schoolName: "Primaria Benito Juárez (demo)", beneficiaryName: "Ramón Orraca Lascurain (cuenta de prueba de pey)" },
   });
 
   const products = new Map<string, { id: string; name: string; emoji: string; category: Category; price: number }>();

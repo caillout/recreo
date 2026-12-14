@@ -44,7 +44,7 @@ Datos de demostración: 14 niños de 1° a 6°, con tutores ficticios.
 - **Link privado** (`/t/<link>`): qué comió hoy y a qué hora, estado del cobro, aviso si falta pagar un día, cambiar reglas, historial, **generar un link nuevo** (el anterior deja de servir) y **borrar mis datos**.
 
 ## Por qué no es crédito ni captación
-- Recreo **nunca guarda dinero**: cada cobro CoDi cae directo en la cuenta de la tiendita (en esta demo, la cuenta de prueba de pey; por eso la página de pago dice "Recibe: la cuenta pey del equipo" y tu banco muestra el nombre de su titular).
+- Recreo **nunca guarda dinero**: cada cobro CoDi cae directo en la cuenta de la tiendita (en esta demo, la cuenta de prueba de pey; por eso la página de pago y tu banco dicen "Recibe: Ramón Orraca Lascurain", el titular de esa cuenta).
 - Sin recargas ni saldo, sin intereses ni comisiones. Se cobra el mismo día lo que de verdad se consumió; el cobro se puede pagar hasta el mediodía siguiente.
 - El tope del tutor es lo máximo que la tiendita puede dejar de cobrar, y si un día queda sin pagar el niño no puede pedir con Recreo hasta pagar.
 
