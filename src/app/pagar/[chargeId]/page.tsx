@@ -64,7 +64,7 @@ async function Body({ params }: { params: PageProps<"/pagar/[chargeId]">["params
     where: { OR: allCharges.flatMap((c) => [c.peyTransactionId, c.peyQrId].filter((x): x is string => !!x).map((id) => ({ payload: { path: ["transactionId"], equals: id } }))) },
     select: { peyEventId: true, type: true, processedAt: true, payload: true },
   });
-  const log: { at: Date; text: string; ok?: boolean }[] = [];
+  const log: { at: Date; text: string; ok?: boolean; strong?: boolean }[] = [];
   for (const c of allCharges) {
     const what = c.kind === "PUSH" ? "Cobro CoDi al celular (POST /codi/pn)" : "QR CoDi de respaldo (POST /codi/qr)";
     if (isDemoCharge(c)) log.push({ at: c.createdAt, text: `${what}: demostración, no se manda a pey` });
@@ -73,12 +73,21 @@ async function Body({ params }: { params: PageProps<"/pagar/[chargeId]">["params
   }
   for (const e of events) {
     const viaReconcile = e.peyEventId.startsWith("reconcile:");
+    const txId = (e.payload as { transactionId?: string } | null)?.transactionId;
+    const dup = allCharges.find((c) => c.duplicate && c.peyTransactionId === txId);
+    const base = viaReconcile
+      ? "Recreo consultó a pey (GET /transaction): pagado"
+      : `Webhook firmado de pey: ${e.type === "codi.qr.payment_received" ? "pago con QR" : "pago al celular"} recibido`;
     log.push({
       at: e.processedAt,
-      ok: true,
-      text: viaReconcile ? "Recreo consultó a pey (GET /transaction): pagado" : `Webhook firmado de pey: ${e.type === "codi.qr.payment_received" ? "pago con QR" : "pago al celular"} recibido`,
+      ok: !dup,
+      text: dup ? `${base}. Es un segundo pago del mismo día: la tiendita te devuelve ${pesos(toCents(dup.amount))}` : base,
     });
   }
+  for (const c of allCharges) {
+    if (c.duplicate && c.refundedAt) log.push({ at: c.refundedAt, ok: true, text: `La tiendita marcó como devuelto el segundo pago de ${pesos(toCents(c.amount))}` });
+  }
+  if (s.status === "PAID" && s.method === "CODI" && s.paidAt) log.push({ at: s.paidAt, ok: true, strong: true, text: "Tu banco pagó el cobro CoDi: resumen del día pagado ✓" });
   if (s.status === "PAID" && s.method === "CASH" && s.paidAt) log.push({ at: s.paidAt, ok: true, text: "La tiendita registró el pago en efectivo" });
   log.sort((a, b) => a.at.getTime() - b.at.getTime());
 
@@ -91,7 +100,8 @@ async function Body({ params }: { params: PageProps<"/pagar/[chargeId]">["params
 
   return (
     <>
-      <AutoRefresh active={!paid} ms={4000} />
+      {/* Pagado: sigue refrescando 3 min para que se vean los avisos que llegan después (p. ej. un segundo pago). */}
+      <AutoRefresh active={!paid || (!!s.paidAt && now.getTime() - s.paidAt.getTime() < 3 * 60_000)} ms={4000} />
       <section className="estampa overflow-hidden">
         <div className={paid ? "bg-hoja-claro p-6 text-center" : "bg-mango-claro p-6 text-center"}>
           {paid ? (
@@ -173,17 +183,11 @@ async function Body({ params }: { params: PageProps<"/pagar/[chargeId]">["params
           <summary className="cursor-pointer font-display text-lg font-bold">🧾 Bitácora del cobro con pey</summary>
           <ol className="mt-3 space-y-2 border-l-2 border-dashed border-tinta pl-4">
             {log.map((l, i) => (
-              <li key={i} className="relative text-sm">
+              <li key={i} className={`relative text-sm ${l.strong ? "font-bold" : ""}`}>
                 <span className={`absolute -left-[1.42rem] top-1 size-3 rounded-full border-2 border-tinta ${l.ok ? "bg-hoja" : "bg-mango"}`} />
                 <span className="font-mono text-tinta-2">{secFmt.format(l.at)}</span> · {l.text}
               </li>
             ))}
-            {paid && s.paidAt && (
-              <li className="relative text-sm font-bold">
-                <span className="absolute -left-[1.42rem] top-1 size-3 rounded-full border-2 border-tinta bg-hoja" />
-                <span className="font-mono text-tinta-2">{secFmt.format(s.paidAt)}</span> · Resumen del día pagado ✓
-              </li>
-            )}
           </ol>
         </details>
       )}
