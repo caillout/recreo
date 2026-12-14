@@ -5,13 +5,12 @@ Guía completa: `docs/guia/README-recreo.md` (solo local). Rúbrica: CoDi/API 30
 El video (≤3 min) debe mostrar el cobro desde que se genera hasta que Recreo reacciona.
 
 ## ▶️ RETOMAR AQUÍ
-Código completo, revisado por el consejo (reporte en `docs/council/`, solo local) y con sus cambios aplicados.
-Repo privado: https://github.com/caillout/recreo · Producción: https://recreo-six.vercel.app (push a `main` despliega).
-Vercel con Prisma Postgres, variables y webhook de pey listos. Seed cargado en producción el 14 dic (la base estaba vacía).
-14 dic: primera prueba real ($0.02 push) PAGADA en pey, pero el webhook nunca llegó (0 WebhookEvent). Se aplicó por conciliación.
-Arreglos: conciliación al mirar pantalla (pago, tutor, cierre; cada 10 s), hora de pago validada (pey manda UTC correcto; el driver pg muestra timestamps sin zona como hora local, no confundir), aviso de pago doble al tutor, Preview ya no migra producción.
-Ya desplegado. Siguiente: revisar en pey.build las entregas del webhook (URL y secreto) → otra prueba (push y QR) → video → portal.
-Textos en `docs/entrega/`: al pegar las instrucciones en el portal, cambiar `[CONTRASEÑA_TABLET]` por la contraseña real (no va en el repo).
+App terminada y probada con dinero real en producción: https://recreo-six.vercel.app (repo privado `caillout/recreo`, push a `main` despliega).
+14 dic: push y QR reales pagados, webhooks firmados de pey recibidos (la URL del webhook debe terminar en `/api/webhooks/pey`), pago doble detectado y marcado como devuelto.
+Respaldo: si el webhook falla, las pantallas de pago, tutor y cierre le preguntan a pey cada 10 s.
+Quién recibe: "Ramón Orraca Lascurain (cuenta de prueba de pey)" (en la base, `Store.beneficiaryName`). Aviso de privacidad completo (`recreo.contacto@gmail.com`).
+Falta (usuario): grabar el video con `docs/entrega/guion-video.md` → subir todo al portal de pey.build (descripción, instrucciones con la contraseña real en vez de `[CONTRASEÑA_TABLET]`, terceros, link del video) → opcional: invitar a `pey-review` al repo.
+Antes de grabar: registrarse otra vez en `/registro?jurado=1` (el tutor de prueba de hoy ya está pagado y no puede pedir más hoy).
 
 ## Pantallas
 - `/` portada con 3 entradas (tutor, tiendita, jurado).
@@ -33,4 +32,5 @@ Textos en `docs/entrega/`: al pegar las instrucciones en el portal, cambiar `[CO
 - [ ] Registrar CLABE (alias "Recreo", titular con nombre legal exacto). Tarda hasta 5 días hábiles.
 - [x] Vercel: importar repo `recreo`, Storage → Prisma Postgres, variables (ver `.env.example`) y Redeploy.
 - [x] Webhook en pey: `https://<dominio>/api/webhooks/pey`, copiar `whsec_...` a Vercel.
-- [ ] Prueba real de $0.01 (modo jurado con tu celular), video, portal.
+- [x] Prueba real (push y QR) con webhooks firmados.
+- [ ] Video y portal.
