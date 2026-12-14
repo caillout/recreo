@@ -1,4 +1,4 @@
-# Recreo: qué falta (13 dic 2026, noche)
+# Recreo: qué falta (14 dic 2026)
 
 **Cierre: 15 dic 2026, 23:59 CDMX en https://pey.build** (Al Corriente también se entrega ese día).
 Guía completa: `docs/guia/README-recreo.md` (solo local). Rúbrica: CoDi/API 30 % · impacto 25 % · técnica 15 % · diseño 15 % · originalidad 15 %.
@@ -6,9 +6,10 @@ El video (≤3 min) debe mostrar el cobro desde que se genera hasta que Recreo r
 
 ## ▶️ RETOMAR AQUÍ
 Código completo, revisado por el consejo (reporte en `docs/council/`, solo local) y con sus cambios aplicados.
-Repo privado: https://github.com/caillout/recreo (push a `main` desplegará en cuanto Vercel esté conectado).
-Siguiente: el usuario conecta Vercel + Prisma Postgres + webhook de pey → seed en producción → prueba real de $0.01 (push y QR) → video → portal.
-Textos de entrega listos en `docs/entrega/` (rellenar URL, contraseña y link del repo).
+Repo privado: https://github.com/caillout/recreo · Producción: https://recreo-six.vercel.app (push a `main` despliega).
+Vercel con Prisma Postgres, variables y webhook de pey listos. Seed cargado en producción el 14 dic (la base estaba vacía).
+Siguiente: prueba real de $0.01 con el celular del usuario (push y QR) → revisar en la base que el webhook llegó → video → portal.
+Textos en `docs/entrega/`: al pegar las instrucciones en el portal, cambiar `[CONTRASEÑA_TABLET]` por la contraseña real (no va en el repo).
 
 ## Pantallas
 - `/` portada con 3 entradas (tutor, tiendita, jurado).
@@ -28,6 +29,6 @@ Textos de entrega listos en `docs/entrega/` (rellenar URL, contraseña y link de
 ## Falta (usuario)
 - [x] pey.build: tienda y API key (ya está en `.env` local; probada con una consulta sin cobro).
 - [ ] Registrar CLABE (alias "Recreo", titular con nombre legal exacto). Tarda hasta 5 días hábiles.
-- [ ] Vercel: importar repo `recreo`, Storage → Prisma Postgres, variables (ver `.env.example`) y Redeploy.
-- [ ] Webhook en pey: `https://<dominio>/api/webhooks/pey`, copiar `whsec_...` a Vercel.
+- [x] Vercel: importar repo `recreo`, Storage → Prisma Postgres, variables (ver `.env.example`) y Redeploy.
+- [x] Webhook en pey: `https://<dominio>/api/webhooks/pey`, copiar `whsec_...` a Vercel.
 - [ ] Prueba real de $0.01 (modo jurado con tu celular), video, portal.

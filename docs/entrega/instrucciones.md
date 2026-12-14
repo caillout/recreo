@@ -1,8 +1,8 @@
 # Instrucciones para probar Recreo (≤ 1000 palabras)
 
-**Demo:** [RELLENAR: URL de producción en Vercel]
-**Contraseña de la tablet de la tiendita (demo):** `[RELLENAR: ADMIN_PASSWORD de Vercel]`
-**Repositorio:** [RELLENAR: link del repo] (acceso de lectura para `pey-review`)
+**Demo:** https://recreo-six.vercel.app
+**Contraseña de la tablet de la tiendita (demo):** `[CONTRASEÑA_TABLET]`
+**Repositorio:** https://github.com/caillout/recreo (acceso de lectura para `pey-review`)
 
 No hace falta instalar nada: funciona en el navegador del celular y de la computadora.
 

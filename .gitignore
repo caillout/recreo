@@ -40,3 +40,5 @@ docs/rivales/
 docs/guia/
 
 .claude/
+
+.env.vercel
